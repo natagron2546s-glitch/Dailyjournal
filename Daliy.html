@@ -1,1184 +1,1328 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>บันทึกประจำวัน</title>
+<meta name="color-scheme" content="light dark">
+<title>Daily Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Noto+Serif+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Noto+Serif+Thai:wght@400;600;700&display=swap');
-
-  :root {
-    --ink: #1a1a2e;
-    --ink-soft: #3d3d5c;
-    --ink-muted: #8888aa;
-    --page: #f8f7f2;
-    --page-warm: #f0ede4;
-    --line: #e2ddd5;
-    --accent: #c2714f;
-    --accent-light: #f2e8e3;
-    --accent-hover: #a85c3c;
-    --green: #4a7c59;
-    --green-light: #e8f2eb;
-    --shadow-sm: 0 1px 4px rgba(26,26,46,0.08);
-    --shadow-md: 0 4px 16px rgba(26,26,46,0.12);
-    --shadow-lg: 0 12px 40px rgba(26,26,46,0.18);
-    --radius: 12px;
-    --radius-sm: 8px;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: 'Sarabun', sans-serif;
-    background: var(--page);
-    color: var(--ink);
-    min-height: 100vh;
-    font-size: 15px;
-    line-height: 1.7;
-  }
-
-  /* ─── LOGIN SCREEN ─── */
-  #login-screen {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, #1a1a2e 0%, #2d2d52 60%, #3d3353 100%);
-    padding: 20px;
-  }
-
-  .login-box {
-    background: var(--page);
-    border-radius: 20px;
-    padding: 48px 40px 40px;
-    width: 100%;
-    max-width: 420px;
-    box-shadow: var(--shadow-lg);
-    text-align: center;
-  }
-
-  .login-mark {
-    width: 64px; height: 64px;
-    background: var(--accent);
-    border-radius: 50%;
-    display: inline-flex; align-items: center; justify-content: center;
-    margin-bottom: 20px;
-    font-size: 28px;
-  }
-
-  .login-box h1 {
-    font-family: 'Noto Serif Thai', serif;
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--ink);
-    margin-bottom: 6px;
-  }
-
-  .login-box p {
-    color: var(--ink-muted);
-    font-size: 14px;
-    margin-bottom: 32px;
-  }
-
-  .avatar-upload-zone {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 24px;
-  }
-
-  .avatar-preview {
-    width: 88px; height: 88px;
-    border-radius: 50%;
-    background: var(--page-warm);
-    border: 3px dashed var(--line);
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
-    overflow: hidden;
-    transition: border-color 0.2s;
-    position: relative;
-  }
-
-  .avatar-preview:hover { border-color: var(--accent); }
-
-  .avatar-preview img {
-    width: 100%; height: 100%;
-    object-fit: cover;
-    display: none;
-  }
-
-  .avatar-preview .avatar-icon { font-size: 32px; color: var(--ink-muted); }
-
-  .avatar-hint { font-size: 12px; color: var(--ink-muted); }
-
-  .field-group { margin-bottom: 16px; text-align: left; }
-
-  .field-group label {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ink-soft);
-    margin-bottom: 6px;
-  }
-
-  .field-group input {
-    width: 100%;
-    padding: 12px 14px;
-    border: 1.5px solid var(--line);
-    border-radius: var(--radius-sm);
-    font-family: 'Sarabun', sans-serif;
-    font-size: 15px;
-    color: var(--ink);
-    background: white;
-    transition: border-color 0.2s;
-    outline: none;
-  }
-
-  .field-group input:focus { border-color: var(--accent); }
-
-  .btn-primary {
-    width: 100%;
-    padding: 13px;
-    background: var(--accent);
-    color: white;
-    border: none;
-    border-radius: var(--radius-sm);
-    font-family: 'Sarabun', sans-serif;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
-    margin-top: 8px;
-  }
-
-  .btn-primary:hover { background: var(--accent-hover); }
-  .btn-primary:active { transform: scale(0.98); }
-
-  /* ─── MAIN APP ─── */
-  #app-screen { display: none; min-height: 100vh; }
-
-  /* Header */
-  .app-header {
-    background: var(--ink);
-    color: white;
-    padding: 0 24px;
-    height: 62px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 2px 12px rgba(26,26,46,0.3);
-  }
-
-  .header-brand {
-    display: flex; align-items: center; gap: 10px;
-  }
-
-  .header-brand span:first-child { font-size: 20px; }
-
-  .header-brand .brand-text {
-    font-family: 'Noto Serif Thai', serif;
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-  }
-
-  .header-user {
-    display: flex; align-items: center; gap: 10px;
-    cursor: pointer;
-  }
-
-  .user-avatar {
-    width: 36px; height: 36px;
-    border-radius: 50%;
-    background: var(--accent);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px;
-    font-weight: 700;
-    overflow: hidden;
-    border: 2px solid rgba(255,255,255,0.2);
-  }
-
-  .user-avatar img { width: 100%; height: 100%; object-fit: cover; display: none; }
-
-  .user-name { font-size: 14px; color: rgba(255,255,255,0.85); }
-
-  .btn-logout {
-    background: rgba(255,255,255,0.1);
-    border: 1px solid rgba(255,255,255,0.15);
-    color: rgba(255,255,255,0.7);
-    padding: 5px 12px;
-    border-radius: 6px;
-    font-family: 'Sarabun', sans-serif;
-    font-size: 12px;
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-
-  .btn-logout:hover { background: rgba(255,255,255,0.18); color: white; }
-
-  /* Layout */
-  .app-body {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 32px 20px 60px;
-    display: grid;
-    grid-template-columns: 280px 1fr;
-    gap: 28px;
-    align-items: start;
-  }
-
-  /* Sidebar */
-  .sidebar { position: sticky; top: 90px; }
-
-  .sidebar-card {
-    background: white;
-    border-radius: var(--radius);
-    padding: 24px;
-    box-shadow: var(--shadow-sm);
-    border: 1px solid var(--line);
-    margin-bottom: 16px;
-  }
-
-  .sidebar-card h3 {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--ink-muted);
-    margin-bottom: 14px;
-  }
-
-  .profile-display {
-    display: flex; align-items: center; gap: 14px;
-    margin-bottom: 16px;
-  }
-
-  .profile-avatar-lg {
-    width: 52px; height: 52px;
-    border-radius: 50%;
-    background: var(--accent-light);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--accent);
-    overflow: hidden;
-    flex-shrink: 0;
-  }
-
-  .profile-avatar-lg img { width: 100%; height: 100%; object-fit: cover; display: none; }
-
-  .profile-name { font-size: 15px; font-weight: 600; color: var(--ink); }
-  .profile-sub { font-size: 12px; color: var(--ink-muted); }
-
-  .date-today {
-    background: var(--ink);
-    color: white;
-    border-radius: var(--radius-sm);
-    padding: 12px 14px;
-    text-align: center;
-  }
-
-  .date-day { font-family: 'Noto Serif Thai', serif; font-size: 36px; font-weight: 700; line-height: 1; }
-  .date-month { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 2px; }
-
-  .stat-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
-  .stat-label { font-size: 13px; color: var(--ink-muted); }
-  .stat-val { font-size: 13px; font-weight: 600; color: var(--ink); }
-
-  /* New Entry Form */
-  .main-area {}
-
-  .section-head {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 20px;
-  }
-
-  .section-head h2 {
-    font-family: 'Noto Serif Thai', serif;
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--ink);
-  }
-
-  .new-entry-card {
-    background: white;
-    border-radius: var(--radius);
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow-sm);
-    overflow: hidden;
-    margin-bottom: 24px;
-  }
-
-  .card-header {
-    background: var(--ink);
-    color: white;
-    padding: 16px 20px;
-    font-family: 'Noto Serif Thai', serif;
-    font-size: 15px;
-    font-weight: 600;
-    display: flex; align-items: center; gap: 8px;
-  }
-
-  .card-body { padding: 20px; }
-
-  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-  .form-row.full { grid-template-columns: 1fr; }
-
-  .form-field { display: flex; flex-direction: column; gap: 6px; }
-
-  .form-field label {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--ink-muted);
-  }
-
-  .form-field input,
-  .form-field textarea,
-  .form-field select {
-    padding: 10px 12px;
-    border: 1.5px solid var(--line);
-    border-radius: var(--radius-sm);
-    font-family: 'Sarabun', sans-serif;
-    font-size: 14px;
-    color: var(--ink);
-    background: var(--page);
-    resize: vertical;
-    outline: none;
-    transition: border-color 0.2s, background 0.2s;
-    min-height: 42px;
-  }
-
-  .form-field textarea { min-height: 80px; }
-
-  .form-field input:focus,
-  .form-field textarea:focus,
-  .form-field select:focus {
-    border-color: var(--accent);
-    background: white;
-  }
-
-  /* Image upload in form */
-  .img-upload-area {
-    border: 2px dashed var(--line);
-    border-radius: var(--radius-sm);
-    padding: 20px;
-    text-align: center;
-    cursor: pointer;
-    transition: border-color 0.2s, background 0.2s;
-    background: var(--page);
-  }
-
-  .img-upload-area:hover { border-color: var(--accent); background: var(--accent-light); }
-
-  .img-upload-area .upload-icon { font-size: 28px; margin-bottom: 6px; }
-  .img-upload-area p { font-size: 13px; color: var(--ink-muted); }
-  .img-upload-area strong { color: var(--accent); }
-
-  .preview-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-top: 12px;
-  }
-
-  .preview-thumb {
-    position: relative;
-    aspect-ratio: 1;
-    border-radius: 6px;
-    overflow: hidden;
-    background: var(--line);
-  }
-
-  .preview-thumb img { width: 100%; height: 100%; object-fit: cover; }
-
-  .preview-thumb .remove-img {
-    position: absolute;
-    top: 3px; right: 3px;
-    width: 20px; height: 20px;
-    background: rgba(26,26,46,0.7);
-    color: white;
-    border: none;
-    border-radius: 50%;
-    font-size: 11px;
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-  }
-
-  .form-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 20px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
-  }
-
-  .btn-save {
-    padding: 10px 24px;
-    background: var(--accent);
-    color: white;
-    border: none;
-    border-radius: var(--radius-sm);
-    font-family: 'Sarabun', sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s;
-    display: flex; align-items: center; gap: 6px;
-  }
-
-  .btn-save:hover { background: var(--accent-hover); }
-
-  .btn-clear {
-    padding: 10px 18px;
-    background: transparent;
-    color: var(--ink-muted);
-    border: 1.5px solid var(--line);
-    border-radius: var(--radius-sm);
-    font-family: 'Sarabun', sans-serif;
-    font-size: 14px;
-    cursor: pointer;
-    transition: border-color 0.2s;
-  }
-
-  .btn-clear:hover { border-color: var(--ink-muted); color: var(--ink); }
-
-  /* Entry List */
-  .entries-list { display: flex; flex-direction: column; gap: 16px; }
-
-  .entry-card {
-    background: white;
-    border-radius: var(--radius);
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow-sm);
-    overflow: hidden;
-    transition: box-shadow 0.2s;
-  }
-
-  .entry-card:hover { box-shadow: var(--shadow-md); }
-
-  .entry-head {
-    padding: 14px 18px;
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    border-bottom: 1px solid var(--line);
-    gap: 12px;
-  }
-
-  .entry-meta { flex: 1; min-width: 0; }
-
-  .entry-activity {
-    font-family: 'Noto Serif Thai', serif;
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--ink);
-    margin-bottom: 4px;
-  }
-
-  .entry-badges { display: flex; gap: 6px; flex-wrap: wrap; }
-
-  .badge {
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 3px 8px;
-    border-radius: 100px;
-    font-size: 11px;
-    font-weight: 600;
-  }
-
-  .badge-time { background: var(--page-warm); color: var(--ink-soft); }
-  .badge-date { background: var(--accent-light); color: var(--accent); }
-
-  .entry-actions { display: flex; gap: 4px; }
-
-  .btn-icon {
-    width: 30px; height: 30px;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    cursor: pointer;
-    font-size: 14px;
-    display: flex; align-items: center; justify-content: center;
-    transition: background 0.15s;
-    flex-shrink: 0;
-  }
-
-  .btn-icon:hover { background: var(--page-warm); }
-  .btn-icon.danger:hover { background: #fde8e8; }
-
-  .entry-body { padding: 14px 18px; }
-
-  .entry-section { margin-bottom: 12px; }
-  .entry-section:last-child { margin-bottom: 0; }
-
-  .entry-section-label {
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--ink-muted);
-    margin-bottom: 4px;
-  }
-
-  .entry-section-content {
-    font-size: 14px;
-    color: var(--ink-soft);
-    line-height: 1.6;
-  }
-
-  .entry-section.problem .entry-section-content {
-    color: #c0392b;
-    background: #fef5f5;
-    padding: 8px 10px;
-    border-radius: 6px;
-    border-left: 3px solid #e74c3c;
-  }
-
-  .entry-section.solution .entry-section-content {
-    color: var(--green);
-    background: var(--green-light);
-    padding: 8px 10px;
-    border-radius: 6px;
-    border-left: 3px solid var(--green);
-  }
-
-  .entry-photos {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-    gap: 6px;
-    margin-top: 10px;
-  }
-
-  .entry-photo {
-    aspect-ratio: 1;
-    border-radius: 6px;
-    overflow: hidden;
-    cursor: pointer;
-  }
-
-  .entry-photo img { width: 100%; height: 100%; object-fit: cover; }
-
-  /* Empty state */
-  .empty-state {
-    text-align: center;
-    padding: 48px 20px;
-    color: var(--ink-muted);
-  }
-
-  .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
-  .empty-state h3 { font-size: 16px; color: var(--ink-soft); margin-bottom: 6px; }
-  .empty-state p { font-size: 13px; }
-
-  /* Toast */
-  .toast {
-    position: fixed;
-    bottom: 28px;
-    right: 28px;
-    background: var(--ink);
-    color: white;
-    padding: 12px 20px;
-    border-radius: 10px;
-    font-size: 14px;
-    box-shadow: var(--shadow-lg);
-    transform: translateY(80px);
-    opacity: 0;
-    transition: transform 0.3s, opacity 0.3s;
-    z-index: 999;
-    display: flex; align-items: center; gap: 8px;
-  }
-
-  .toast.show { transform: translateY(0); opacity: 1; }
-  .toast.success { background: var(--green); }
-  .toast.error { background: #c0392b; }
-
-  /* Lightbox */
-  .lightbox {
-    display: none;
-    position: fixed; inset: 0;
-    background: rgba(10,10,20,0.9);
-    z-index: 500;
-    align-items: center; justify-content: center;
-  }
-
-  .lightbox.show { display: flex; }
-  .lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 8px; }
-  .lightbox-close {
-    position: absolute; top: 20px; right: 20px;
-    font-size: 28px; color: white; cursor: pointer;
-    background: none; border: none;
-    width: 40px; height: 40px;
-  }
-
-  /* Filter bar */
-  .filter-bar {
-    display: flex; gap: 8px;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-  }
-
-  .filter-input {
-    flex: 1;
-    min-width: 160px;
-    padding: 9px 12px;
-    border: 1.5px solid var(--line);
-    border-radius: var(--radius-sm);
-    font-family: 'Sarabun', sans-serif;
-    font-size: 14px;
-    color: var(--ink);
-    background: white;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-
-  .filter-input:focus { border-color: var(--accent); }
-
-  .filter-date {
-    padding: 9px 12px;
-    border: 1.5px solid var(--line);
-    border-radius: var(--radius-sm);
-    font-family: 'Sarabun', sans-serif;
-    font-size: 13px;
-    color: var(--ink);
-    background: white;
-    outline: none;
-    transition: border-color 0.2s;
-    cursor: pointer;
-  }
-
-  .filter-date:focus { border-color: var(--accent); }
-
-  @media (max-width: 700px) {
-    .app-body { grid-template-columns: 1fr; }
-    .sidebar { position: static; }
-    .form-row { grid-template-columns: 1fr; }
-  }
+:root{
+  --accent:#c2714f;--accent-light:#f2e8e3;--accent-hover:#a85c3c;
+  --green:#4a7c59;--green-light:#e8f2eb;
+  --red-bg:#fef5f5;--red-txt:#c0392b;--red-brd:#e74c3c;
+  --radius:12px;--radius-sm:8px;--transition:0.22s ease;
+}
+[data-theme="light"]{
+  --bg:#f8f7f2;--bg-warm:#f0ede4;--surface:#ffffff;
+  --ink:#1a1a2e;--ink-soft:#3d3d5c;--ink-muted:#74749a;--line:#e2ddd5;
+  --header-bg:#1a1a2e;--shadow-sm:0 1px 4px rgba(26,26,46,.08);
+  --shadow-md:0 4px 16px rgba(26,26,46,.12);--shadow-lg:0 12px 40px rgba(26,26,46,.18);
+  --code-bg:#1a1a2e;
+}
+[data-theme="dark"]{
+  --bg:#12121e;--bg-warm:#1a1a2e;--surface:#1e1e30;
+  --ink:#e8e8f0;--ink-soft:#b0b0cc;--ink-muted:#8888bb;--line:#2e2e48;
+  --header-bg:#0e0e1a;--shadow-sm:0 1px 4px rgba(0,0,0,.3);
+  --shadow-md:0 4px 16px rgba(0,0,0,.4);--shadow-lg:0 12px 40px rgba(0,0,0,.5);
+  --code-bg:#0e0e1a;--accent-light:#3d2318;--green-light:#1a2e22;--red-bg:#2e1414;
+  --red-txt:#f08a7e;--green:#6fbf86;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:15px;line-height:1.7;transition:background var(--transition),color var(--transition)}
+button,input,select,textarea{font-family:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* HEADER */
+.app-header{background:var(--header-bg);color:#fff;padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.3)}
+.header-left{display:flex;align-items:center;gap:10px}
+.header-brand{font-family:'Noto Serif Thai',serif;font-size:16px;font-weight:600}
+.header-right{display:flex;align-items:center;gap:10px}
+.net-dot{width:9px;height:9px;border-radius:50%;background:#4ade80;flex-shrink:0}
+.net-dot.off{background:#f87171}
+.theme-btn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.8);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.theme-btn:hover{background:rgba(255,255,255,.2)}
+.name-chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:5px 10px;cursor:pointer;transition:background .2s;color:#fff}
+.name-chip:hover{background:rgba(255,255,255,.16)}
+.chip-av{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.chip-lbl{font-size:13px;color:rgba(255,255,255,.85);max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip-arr{font-size:10px;color:rgba(255,255,255,.45)}
+
+/* NAME PANEL */
+.name-panel{display:none;position:fixed;top:64px;right:16px;background:var(--surface);border-radius:var(--radius);border:1px solid var(--line);box-shadow:var(--shadow-lg);width:300px;max-width:calc(100vw - 32px);z-index:200;overflow:hidden}
+.name-panel.show{display:block}
+.np-head{background:var(--code-bg);color:#fff;padding:12px 16px;font-size:13px;font-weight:600;font-family:'Noto Serif Thai',serif}
+.np-body{padding:14px}
+.view-tabs{display:flex;gap:4px;background:var(--bg-warm);border-radius:var(--radius-sm);padding:3px;margin-bottom:12px}
+.view-tab{flex:1;padding:7px 10px;border:none;background:transparent;border-radius:6px;font-size:12px;font-weight:600;color:var(--ink-muted);cursor:pointer;transition:background .15s,color .15s}
+.view-tab.active{background:var(--surface);color:var(--accent);box-shadow:var(--shadow-sm)}
+.name-input-row{display:flex;gap:8px;margin-bottom:12px}
+.ni{flex:1;min-width:0;padding:9px 11px;border:1.5px solid var(--line);border-radius:var(--radius-sm);font-size:14px;color:var(--ink);background:var(--bg);outline:none}
+.ni:focus{border-color:var(--accent)}
+.btn-sn{padding:9px 14px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn-sn:hover{background:var(--accent-hover)}
+.np-div{height:1px;background:var(--line);margin:4px 0 10px}
+.np-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-muted);margin-bottom:8px}
+.known-list{display:flex;flex-direction:column;gap:4px;max-height:200px;overflow-y:auto}
+.kn-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;transition:background .15s;border:1px solid transparent}
+.kn-item:hover{background:var(--bg-warm)}
+.kn-item.active{background:var(--accent-light);border-color:rgba(194,113,79,.3)}
+.kn-item.active .kn-lbl{color:var(--accent);font-weight:600}
+.kn-av{width:28px;height:28px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.kn-lbl{font-size:13px;color:var(--ink-soft);flex:1}
+.kn-cnt{font-size:11px;color:var(--ink-muted);background:var(--bg-warm);padding:2px 7px;border-radius:10px}
+
+/* LAYOUT */
+.app-body{max-width:1100px;margin:0 auto;padding:28px 16px 60px;display:grid;grid-template-columns:260px 1fr;gap:24px;align-items:start}
+main{min-width:0}
+
+/* SIDEBAR */
+.sidebar{position:sticky;top:80px}
+.sc{background:var(--surface);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-sm);border:1px solid var(--line);margin-bottom:14px;transition:background var(--transition),border-color var(--transition)}
+.sc h3{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-muted);margin-bottom:12px}
+.profile-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.pav{width:46px;height:46px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--accent);flex-shrink:0}
+.pname{font-size:14px;font-weight:600;color:var(--ink)}
+.psub{font-size:12px;color:var(--ink-muted)}
+.date-box{background:var(--code-bg);color:#fff;border-radius:var(--radius-sm);padding:12px;text-align:center}
+.date-day{font-family:'Noto Serif Thai',serif;font-size:34px;font-weight:700;line-height:1.1}
+.date-sub{font-size:12px;color:rgba(255,255,255,.6);margin-top:2px}
+.vbadge{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:var(--radius-sm);background:var(--accent-light);border:1px solid rgba(194,113,79,.3);margin-bottom:12px}
+.vbadge .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.vbadge .vtxt{font-size:12px;color:var(--accent);font-weight:600}
+.vbadge.other{background:var(--green-light);border-color:rgba(74,124,89,.3)}
+.vbadge.other .dot{background:var(--green)}
+.vbadge.other .vtxt{color:var(--green)}
+.stat-row{display:flex;justify-content:space-between;margin-bottom:7px}
+.stat-lbl{font-size:13px;color:var(--ink-muted)}
+.stat-val{font-size:13px;font-weight:600;color:var(--ink)}
+
+/* FOLDER SIDEBAR */
+.folder-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.folder-head h3{margin-bottom:0}
+.btn-nf{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:6px;background:var(--accent);color:#fff;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:background .2s}
+.btn-nf:hover{background:var(--accent-hover)}
+.folder-list{display:flex;flex-direction:column;gap:4px}
+.fi-all{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;cursor:pointer;transition:background .15s;border:1px solid transparent}
+.fi-all:hover{background:var(--bg-warm)}
+.fi-all.active{background:var(--code-bg)}
+.fi-all.active .fn{color:#fff;font-weight:600}
+.fi-all.active .fc{background:rgba(255,255,255,.15);color:rgba(255,255,255,.8)}
+.fi{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;cursor:pointer;transition:background .15s;border:1px solid transparent;position:relative}
+.fi:hover{background:var(--bg-warm)}
+.fi.active{background:var(--accent-light);border-color:rgba(194,113,79,.3)}
+.fi.active .fn{color:var(--accent);font-weight:600}
+.fi.active .fc{background:rgba(194,113,79,.2);color:var(--accent)}
+.fi.hint{cursor:default;font-size:12px;color:var(--ink-muted);line-height:1.5;padding:8px 4px}
+.fi.hint:hover{background:transparent}
+.fdot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+.fn{font-size:13px;color:var(--ink-soft);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fc{font-size:11px;color:var(--ink-muted);background:var(--bg-warm);padding:2px 7px;border-radius:10px;font-weight:600;flex-shrink:0}
+.fa{display:none;gap:2px}
+.fi:hover .fa,.fi:focus-within .fa{display:flex}
+@media(hover:none){.fa{display:flex}}
+.bfa{width:22px;height:22px;border:none;background:transparent;border-radius:4px;cursor:pointer;font-size:12px;color:var(--ink-muted);display:flex;align-items:center;justify-content:center;transition:background .15s}
+.bfa:hover{background:var(--line);color:var(--ink)}
+.bfa.d:hover{background:#fee2e2;color:#dc2626}
+
+/* MODAL */
+.mo{display:none;position:fixed;inset:0;background:rgba(10,10,20,.6);z-index:300;align-items:center;justify-content:center;padding:20px}
+.mo.show{display:flex}
+.mb{background:var(--surface);border-radius:16px;padding:28px;width:100%;max-width:440px;box-shadow:var(--shadow-lg);max-height:90vh;overflow-y:auto}
+.mb.wide{max-width:680px}
+.mb h3{font-family:'Noto Serif Thai',serif;font-size:18px;font-weight:700;color:var(--ink);margin-bottom:20px}
+.mf{margin-bottom:16px}
+.mf label{display:block;font-size:12px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.mf input,.mf select,.mf textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:var(--radius-sm);font-size:14px;color:var(--ink);background:var(--bg);outline:none;transition:border-color .2s}
+.mf input:focus,.mf select:focus,.mf textarea:focus{border-color:var(--accent)}
+.mf textarea{min-height:80px;resize:vertical}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mrow.three{grid-template-columns:1fr 1fr 1fr}
+.cp-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cdot{width:28px;height:28px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:transform .15s,border-color .15s}
+.cdot:hover{transform:scale(1.15)}
+.cdot.sel{border-color:var(--ink);transform:scale(1.1)}
+.ma{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.btn-mc{padding:9px 18px;border:1.5px solid var(--line);background:transparent;border-radius:var(--radius-sm);font-size:14px;color:var(--ink-muted);cursor:pointer}
+.btn-mc:hover{border-color:var(--ink-muted);color:var(--ink)}
+.btn-mok{padding:9px 22px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer}
+.btn-mok:hover{background:var(--accent-hover)}
+.btn-mok:disabled{opacity:.6;cursor:not-allowed}
+.btn-mdel{padding:9px 16px;background:transparent;color:#dc2626;border:1.5px solid #fca5a5;border-radius:var(--radius-sm);font-size:14px;cursor:pointer;margin-right:auto}
+.btn-mdel:hover{background:#fde8e8}
+
+/* EDIT IMG */
+.eim-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:8px}
+.eim-thumb{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:var(--line)}
+.eim-thumb img{width:100%;height:100%;object-fit:cover;cursor:pointer}
+.eim-rm,.pt .rm{position:absolute;top:3px;right:3px;width:20px;height:20px;background:rgba(0,0,0,.7);color:#fff;border:none;border-radius:50%;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.img-add{border:2px dashed var(--line);border-radius:var(--radius-sm);padding:14px;text-align:center;cursor:pointer;background:var(--bg);font-size:13px;color:var(--ink-muted);transition:border-color .2s}
+.img-add:hover{border-color:var(--accent);color:var(--accent)}
+.size-note{font-size:12px;color:var(--ink-muted);margin-top:6px}
+.size-note.warn{color:var(--red-txt);font-weight:600}
+
+/* NEW ENTRY CARD */
+.new-card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--line);box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:22px}
+.ch{background:var(--code-bg);color:#fff;padding:14px 18px;font-family:'Noto Serif Thai',serif;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ch-sub{font-size:12px;color:rgba(255,255,255,.6);font-family:'Sarabun',sans-serif;font-weight:400}
+.cb{padding:18px}
+.rn{display:none;align-items:center;gap:10px;padding:12px 16px;background:var(--green-light);border-radius:var(--radius-sm);border:1px solid rgba(74,124,89,.25);margin-bottom:16px;font-size:13px;color:var(--green)}
+.rn.show{display:flex}
+.draft-note{display:none;font-size:12px;color:var(--ink-muted);margin-bottom:12px}
+.draft-note.show{display:block}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.fr.full{grid-template-columns:1fr}
+.fr.three{grid-template-columns:1fr 1fr 1fr}
+.ff{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ff label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-muted)}
+.ff input,.ff textarea,.ff select{padding:9px 11px;border:1.5px solid var(--line);border-radius:var(--radius-sm);font-size:14px;color:var(--ink);background:var(--bg);resize:vertical;outline:none;transition:border-color .2s;min-height:40px;width:100%}
+.ff textarea{min-height:76px}
+.ff input:focus,.ff textarea:focus,.ff select:focus{border-color:var(--accent);background:var(--surface)}
+.upload-zone{border:2px dashed var(--line);border-radius:var(--radius-sm);padding:18px;text-align:center;cursor:pointer;background:var(--bg);transition:border-color .2s,background .2s}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:var(--accent-light)}
+.upload-zone .ui{font-size:24px;margin-bottom:4px}
+.upload-zone p{font-size:13px;color:var(--ink-muted)}
+.upload-zone strong{color:var(--accent)}
+.pg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+.pt{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:var(--line)}
+.pt img{width:100%;height:100%;object-fit:cover;cursor:pointer}
+.fa-row{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.kbd-hint{margin-right:auto;font-size:12px;color:var(--ink-muted)}
+.btn-save{padding:9px 22px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px}
+.btn-save:hover{background:var(--accent-hover)}
+.btn-save:disabled{opacity:.6;cursor:not-allowed}
+.btn-clr{padding:9px 16px;background:transparent;color:var(--ink-muted);border:1.5px solid var(--line);border-radius:var(--radius-sm);font-size:14px;cursor:pointer}
+.btn-clr:hover{border-color:var(--ink-muted);color:var(--ink)}
+.btn-clr.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-sm{white-space:nowrap;padding:8px 13px;font-size:13px}
+
+/* FILTER */
+.filter-bar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.fi-inp{flex:1;min-width:140px;padding:8px 12px;border:1.5px solid var(--line);border-radius:var(--radius-sm);font-size:14px;color:var(--ink);background:var(--surface);outline:none}
+.fi-inp:focus{border-color:var(--accent)}
+.fi-date{padding:8px 12px;border:1.5px solid var(--line);border-radius:var(--radius-sm);font-size:13px;color:var(--ink);background:var(--surface);outline:none;cursor:pointer}
+.result-count{font-size:12px;color:var(--ink-muted);margin:-6px 0 12px}
+
+/* ENTRIES */
+.entries-list{display:flex;flex-direction:column;gap:14px}
+.ec{background:var(--surface);border-radius:var(--radius);border:1px solid var(--line);box-shadow:var(--shadow-sm);overflow:visible;transition:box-shadow .2s}
+.ec:hover{box-shadow:var(--shadow-md)}
+.eh{padding:12px 16px;display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--line);gap:10px}
+.em{flex:1;min-width:0}
+.ea{font-family:'Noto Serif Thai',serif;font-size:15px;font-weight:700;color:var(--ink);margin-bottom:5px;overflow-wrap:anywhere}
+.ebd{display:flex;gap:5px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:100px;font-size:11px;font-weight:600}
+.bt{background:var(--bg-warm);color:var(--ink-soft)}
+.bd{background:var(--accent-light);color:var(--accent)}
+.bf{color:#fff}
+.bo{background:var(--green-light);color:var(--green)}
+.e-acts{display:flex;gap:3px}
+.bi{width:32px;height:32px;border:none;border-radius:6px;background:transparent;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:background .15s;color:var(--ink-muted)}
+.bi:hover{background:var(--bg-warm);color:var(--ink)}
+.bi.ed:hover{background:var(--accent-light);color:var(--accent)}
+.bi.dl:hover{background:#fde8e8;color:#dc2626}
+.ebody{padding:12px 16px}
+.es{margin-bottom:10px}
+.es:last-child{margin-bottom:0}
+.esl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-muted);margin-bottom:3px}
+.esc{font-size:14px;color:var(--ink-soft);line-height:1.6;overflow-wrap:anywhere}
+.es.prob .esc{color:var(--red-txt);background:var(--red-bg);padding:7px 10px;border-radius:6px;border-left:3px solid var(--red-brd)}
+.es.sol .esc{color:var(--green);background:var(--green-light);padding:7px 10px;border-radius:6px;border-left:3px solid var(--green)}
+.e-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px;margin-top:8px}
+.e-photo{aspect-ratio:1;border-radius:6px;overflow:hidden;cursor:pointer;border:none;padding:0;background:var(--line)}
+.e-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.empty{text-align:center;padding:44px 20px;color:var(--ink-muted)}
+.empty .ei{font-size:44px;margin-bottom:10px}
+.empty h3{font-size:15px;color:var(--ink-soft);margin-bottom:5px}
+.empty p{font-size:13px}
+.more-wrap{text-align:center;margin-top:16px}
+
+/* DATE + FOLDER GROUP HEADERS */
+.day-head{font-size:12px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 -4px;display:flex;align-items:center;gap:10px}
+.day-head::after{content:"";flex:1;height:1px;background:var(--line)}
+.fg-head{display:flex;align-items:center;gap:8px;margin:22px 0 10px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.fg-group:first-child .fg-head{margin-top:0}
+.fg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.fg-name{font-family:'Noto Serif Thai',serif;font-size:15px;font-weight:700;color:var(--ink)}
+.fg-count{font-size:12px;color:var(--ink-muted);background:var(--bg-warm);padding:2px 9px;border-radius:10px;font-weight:600;margin-left:auto}
+.fg-group{margin-bottom:6px}
+
+/* QUICK FOLDER ASSIGN */
+.qf-wrap{position:relative;display:inline-block}
+.qf-pop{display:none;position:absolute;top:34px;right:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);box-shadow:var(--shadow-lg);width:200px;z-index:150;overflow:hidden}
+.qf-pop.show{display:block}
+.qf-head{padding:8px 12px;font-size:11px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line)}
+.qf-item{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;font-size:13px;color:var(--ink-soft);transition:background .15s}
+.qf-item:hover{background:var(--bg-warm)}
+.qf-item.cur{background:var(--accent-light);color:var(--accent);font-weight:600}
+.qf-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.qf-empty{padding:10px 12px;font-size:12px;color:var(--ink-muted)}
+
+/* SECTION BAR */
+.sbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+.sbar h2{font-family:'Noto Serif Thai',serif;font-size:19px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* LIGHTBOX */
+.lb{display:none;position:fixed;inset:0;background:rgba(5,5,15,.92);z-index:500;align-items:center;justify-content:center}
+.lb.show{display:flex}
+.lb img{max-width:90vw;max-height:88vh;border-radius:8px}
+.lb-x{position:absolute;top:18px;right:18px;font-size:26px;color:#fff;cursor:pointer;background:none;border:none}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;border:none;font-size:22px;cursor:pointer}
+.lb-nav:hover{background:rgba(255,255,255,.3)}
+.lb-prev{left:16px}.lb-next{right:16px}
+.lb-count{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.8);font-size:13px}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;max-width:calc(100vw - 48px);background:var(--code-bg);color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;box-shadow:var(--shadow-lg);transform:translateY(80px);opacity:0;transition:transform .3s,opacity .3s;z-index:999;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{background:#3f7050}
+.toast.err{background:#c0392b}
+
+@media(max-width:720px){
+  .app-body{grid-template-columns:1fr}
+  .sidebar{position:static}
+  .fr,.fr.three,.mrow,.mrow.three{grid-template-columns:1fr}
+  .chip-lbl{max-width:80px}
+  .kbd-hint{display:none}
+  .eim-grid,.pg{grid-template-columns:repeat(3,1fr)}
+}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
 </style>
 </head>
 <body>
 
-<!-- ═══════════ LOGIN ═══════════ -->
-<div id="login-screen">
-  <div class="login-box">
-    <div class="login-mark">📔</div>
-    <h1>บันทึกประจำวัน</h1>
-    <p>ล็อคอินเพื่อเริ่มต้นบันทึกกิจกรรมของคุณ</p>
+<header class="app-header">
+  <div class="header-left">
+    <span style="font-size:20px" aria-hidden="true">📔</span>
+    <span class="header-brand">daily-journal</span>
+    <span class="net-dot" id="net-dot" title="สถานะการเชื่อมต่อ"></span>
+  </div>
+  <div class="header-right">
+    <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" aria-label="สลับธีมสว่าง/มืด">🌙</button>
+    <button class="name-chip" onclick="toggleNP()" aria-haspopup="true">
+      <div class="chip-av" id="chip-av">?</div>
+      <span class="chip-lbl" id="chip-lbl">ตั้งชื่อของคุณ</span>
+      <span class="chip-arr">▾</span>
+    </button>
+  </div>
+</header>
 
-    <div class="avatar-upload-zone">
-      <div class="avatar-preview" onclick="document.getElementById('login-avatar-input').click()">
-        <img id="login-avatar-preview" alt="รูปโปรไฟล์">
-        <div class="avatar-icon">👤</div>
-      </div>
-      <span class="avatar-hint">แตะเพื่ออัปโหลดรูปโปรไฟล์ (ไม่บังคับ)</span>
-      <input type="file" id="login-avatar-input" accept="image/*" style="display:none" onchange="previewLoginAvatar(event)">
+<!-- NAME PANEL -->
+<div class="name-panel" id="name-panel">
+  <div class="np-head">👤 เลือกชื่อ / สลับผู้ใช้</div>
+  <div class="np-body">
+    <div class="view-tabs">
+      <button class="view-tab" id="vtab-my" onclick="setVM('my')">📝 ของฉัน</button>
+      <button class="view-tab active" id="vtab-all" onclick="setVM('all')">🌐 ทุกคน</button>
     </div>
-
-    <div class="field-group">
-      <label>ชื่อของคุณ</label>
-      <input type="text" id="login-name" placeholder="กรอกชื่อ–นามสกุล หรือชื่อเล่น" autocomplete="name">
+    <div class="name-input-row">
+      <input class="ni" id="ni" placeholder="พิมพ์ชื่อของคุณ..." maxlength="40" autocomplete="off">
+      <button class="btn-sn" onclick="applyName()">ตั้งชื่อ</button>
     </div>
-
-    <div class="field-group">
-      <label>รหัสผ่าน (ตั้งเองได้เลย)</label>
-      <input type="password" id="login-pass" placeholder="รหัสผ่านอย่างน้อย 4 ตัว">
-    </div>
-
-    <button class="btn-primary" onclick="doLogin()">เข้าสู่ระบบ / สมัครใช้งาน</button>
+    <div class="np-div"></div>
+    <div class="np-lbl">ผู้ใช้ที่มีรายการ</div>
+    <div class="known-list" id="known-list"><div style="font-size:13px;color:var(--ink-muted);padding:6px 4px">กำลังโหลด...</div></div>
   </div>
 </div>
 
-<!-- ═══════════ APP ═══════════ -->
-<div id="app-screen">
-  <header class="app-header">
-    <div class="header-brand">
-      <span>📔</span>
-      <span class="brand-text">บันทึกประจำวัน</span>
+<div class="app-body">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sc">
+      <h3>กำลังดู</h3>
+      <div class="profile-row">
+        <div class="pav" id="pav">?</div>
+        <div><div class="pname" id="pname">—</div><div class="psub" id="psub"></div></div>
+      </div>
+      <div class="vbadge" id="vbadge"><div class="dot"></div><span class="vtxt" id="vtxt">โหมดส่วนตัว</span></div>
+      <div class="date-box"><div class="date-day" id="dday"></div><div class="date-sub" id="dsub"></div></div>
     </div>
-    <div style="display:flex;align-items:center;gap:12px;">
-      <div class="header-user">
-        <div class="user-avatar" id="header-avatar">
-          <img id="header-avatar-img" alt="">
-          <span id="header-avatar-initial"></span>
-        </div>
-        <span class="user-name" id="header-name"></span>
+
+    <div class="sc">
+      <div class="folder-head">
+        <h3>📁 โฟลเดอร์</h3>
+        <button class="btn-nf" id="btn-nf" onclick="openFM()">＋ โฟลเดอร์ใหม่</button>
       </div>
-      <button class="btn-logout" onclick="doLogout()">ออกจากระบบ</button>
+      <div class="folder-list" id="folder-list">
+        <div class="fi-all active" id="fi-all" data-act="selfolder" data-fid="" tabindex="0">
+          <div class="fdot" style="background:var(--ink-muted)"></div>
+          <span class="fn">ทั้งหมด</span>
+          <span class="fc" id="cnt-all">0</span>
+        </div>
+      </div>
     </div>
-  </header>
 
-  <div class="app-body">
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <div class="sidebar-card">
-        <h3>โปรไฟล์</h3>
-        <div class="profile-display">
-          <div class="profile-avatar-lg" id="sidebar-avatar">
-            <img id="sidebar-avatar-img" alt="">
-            <span id="sidebar-avatar-initial"></span>
-          </div>
-          <div>
-            <div class="profile-name" id="sidebar-name"></div>
-            <div class="profile-sub" id="sidebar-date-str"></div>
-          </div>
+    <div class="sc">
+      <h3>สถิติ</h3>
+      <div class="stat-row"><span class="stat-lbl">รายการทั้งหมด</span><span class="stat-val" id="st-total">0</span></div>
+      <div class="stat-row"><span class="stat-lbl">วันนี้</span><span class="stat-val" id="st-today">0</span></div>
+      <div class="stat-row"><span class="stat-lbl">มีรูปภาพ</span><span class="stat-val" id="st-photos">0</span></div>
+      <div class="stat-row"><span class="stat-lbl">แก้ปัญหาแล้ว</span><span class="stat-val" id="st-solved">0</span></div>
+      <div class="stat-row"><span class="stat-lbl">บันทึกต่อเนื่อง</span><span class="stat-val" id="st-streak">0 วัน</span></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+    <div class="new-card">
+      <div class="ch">
+        <span>✏️ บันทึกใหม่</span>
+        <span class="ch-sub" id="ch-sub"></span>
+      </div>
+      <div class="cb">
+        <div class="rn" id="rn">👁️ คุณกำลังดูรายการของ <strong id="rn-own" style="margin:0 4px"></strong> — ตั้งชื่อของคุณเองเพื่อบันทึก</div>
+        <div class="draft-note" id="draft-note">💾 กู้คืนฉบับร่างที่ยังไม่ได้บันทึกแล้ว</div>
+        <div class="fr full"><div class="ff"><label for="f-act">กิจกรรม / สิ่งที่ทำ</label><input type="text" id="f-act" placeholder="เช่น ประชุมทีม, เขียนโค้ด..." maxlength="150"></div></div>
+        <div class="fr three">
+          <div class="ff"><label for="f-date">วันที่</label><input type="date" id="f-date"></div>
+          <div class="ff"><label for="f-time">เวลา</label><input type="time" id="f-time"></div>
+          <div class="ff"><label for="f-folder">📁 โฟลเดอร์</label><select id="f-folder"><option value="">— ไม่ระบุ —</option></select></div>
         </div>
-        <div class="date-today">
-          <div class="date-day" id="date-num"></div>
-          <div class="date-month" id="date-month-yr"></div>
+        <div class="fr full"><div class="ff"><label for="f-sum">สรุปสั้น ๆ</label><input type="text" id="f-sum" placeholder="(ไม่บังคับ)" maxlength="200"></div></div>
+        <div class="fr full"><div class="ff"><label for="f-det">รายละเอียด</label><textarea id="f-det" placeholder="อธิบายสิ่งที่ทำ..."></textarea></div></div>
+        <div class="fr">
+          <div class="ff"><label for="f-prob">🔴 ปัญหา</label><textarea id="f-prob" placeholder="ปัญหาที่พบ (ถ้ามี)"></textarea></div>
+          <div class="ff"><label for="f-sol">🟢 วิธีแก้</label><textarea id="f-sol" placeholder="วิธีแก้ไข"></textarea></div>
+        </div>
+        <div class="ff">
+          <label>รูปภาพ</label>
+          <div class="upload-zone" id="drop" onclick="document.getElementById('img-in').click()" tabindex="0" role="button" aria-label="เลือกรูปภาพ">
+            <div class="ui">🖼️</div><p>คลิก ลากวาง หรือวาง (Ctrl+V) รูปภาพ &nbsp;<strong>JPG PNG GIF WebP</strong></p>
+          </div>
+          <input type="file" id="img-in" accept="image/*" multiple style="display:none" onchange="addImgs(event)">
+          <div class="pg" id="pg"></div>
+          <div class="size-note" id="size-note"></div>
+        </div>
+        <div class="fa-row">
+          <span class="kbd-hint">Ctrl/⌘ + Enter เพื่อบันทึก</span>
+          <button class="btn-clr" onclick="clearF()">ล้างฟอร์ม</button>
+          <button class="btn-save" id="save-btn" onclick="saveEntry()">💾 บันทึก</button>
         </div>
       </div>
+    </div>
 
-      <div class="sidebar-card">
-        <h3>สถิติ</h3>
-        <div class="stat-row">
-          <span class="stat-label">รายการทั้งหมด</span>
-          <span class="stat-val" id="stat-total">0</span>
-        </div>
-        <div class="stat-row">
-          <span class="stat-label">วันนี้</span>
-          <span class="stat-val" id="stat-today">0</span>
-        </div>
-        <div class="stat-row">
-          <span class="stat-label">มีรูปภาพ</span>
-          <span class="stat-val" id="stat-photos">0</span>
-        </div>
-        <div class="stat-row">
-          <span class="stat-label">แก้ปัญหาสำเร็จ</span>
-          <span class="stat-val" id="stat-solved">0</span>
-        </div>
-      </div>
-    </aside>
+    <div class="sbar"><h2 id="list-head">รายการทั้งหมด</h2></div>
+    <div class="filter-bar">
+      <input class="fi-inp" id="search" type="search" placeholder="🔍 ค้นหา..." aria-label="ค้นหา">
+      <input class="fi-date" id="dfilter" type="date" aria-label="กรองตามวันที่">
+      <select class="fi-date" id="sort-sel" aria-label="เรียงลำดับ">
+        <option value="desc">ใหม่ → เก่า</option>
+        <option value="asc">เก่า → ใหม่</option>
+      </select>
+      <button class="btn-clr btn-sm" id="group-btn" onclick="toggleGroup()">📁 จัดกลุ่มตามโฟลเดอร์</button>
+      <button class="btn-clr btn-sm" onclick="exportData('csv')" title="ส่งออกรายการที่แสดงอยู่เป็น CSV">⬇️ CSV</button>
+      <button class="btn-clr btn-sm" onclick="exportData('json')" title="ส่งออกรายการที่แสดงอยู่เป็น JSON">⬇️ JSON</button>
+      <button class="btn-clr btn-sm" onclick="clearF2()">รีเซ็ต</button>
+    </div>
+    <div class="result-count" id="result-count"></div>
+    <div id="entries-list" class="entries-list"></div>
+  </main>
+</div>
 
-    <!-- Main -->
-    <main class="main-area">
-      <!-- New Entry -->
-      <div class="new-entry-card">
-        <div class="card-header">✏️ บันทึกรายการใหม่</div>
-        <div class="card-body">
-          <div class="form-row">
-            <div class="form-field">
-              <label>กิจกรรม / สิ่งที่ทำ</label>
-              <input type="text" id="f-activity" placeholder="เช่น ประชุมทีม, เขียนโค้ด...">
-            </div>
-            <div class="form-field">
-              <label>เวลา</label>
-              <input type="time" id="f-time">
-            </div>
-          </div>
-
-          <div class="form-row full">
-            <div class="form-field">
-              <label>รายละเอียดสิ่งที่ทำ</label>
-              <textarea id="f-detail" placeholder="อธิบายสิ่งที่ทำในวันนี้โดยละเอียด..."></textarea>
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-field">
-              <label>🔴 ปัญหาที่พบ</label>
-              <textarea id="f-problem" placeholder="ปัญหาหรืออุปสรรคที่เจอ (ถ้ามี)"></textarea>
-            </div>
-            <div class="form-field">
-              <label>🟢 วิธีแก้ปัญหา</label>
-              <textarea id="f-solution" placeholder="วิธีที่ใช้แก้ปัญหา หรือแผนที่จะใช้"></textarea>
-            </div>
-          </div>
-
-          <div class="form-field">
-            <label>รูปภาพประกอบ</label>
-            <div class="img-upload-area" onclick="document.getElementById('entry-img-input').click()">
-              <div class="upload-icon">🖼️</div>
-              <p>คลิกหรือลากไฟล์มาวาง<br><strong>รองรับ JPG, PNG, GIF, WebP</strong></p>
-            </div>
-            <input type="file" id="entry-img-input" accept="image/*" multiple style="display:none" onchange="handleEntryImages(event)">
-            <div class="preview-grid" id="img-preview-grid"></div>
-          </div>
-
-          <div class="form-actions">
-            <button class="btn-clear" onclick="clearForm()">ล้างฟอร์ม</button>
-            <button class="btn-save" onclick="saveEntry()">💾 บันทึก</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Entry List -->
-      <div class="section-head">
-        <h2>รายการทั้งหมด</h2>
-      </div>
-
-      <div class="filter-bar">
-        <input type="text" class="filter-input" id="search-input" placeholder="🔍 ค้นหากิจกรรม หรือปัญหา..." oninput="renderEntries()">
-        <input type="date" class="filter-date" id="date-filter" onchange="renderEntries()">
-        <button class="btn-clear" style="white-space:nowrap;padding:9px 14px;font-size:13px;" onclick="clearFilters()">รีเซ็ต</button>
-      </div>
-
-      <div class="entries-list" id="entries-list"></div>
-    </main>
+<!-- FOLDER MODAL -->
+<div class="mo" id="fm" role="dialog" aria-modal="true" aria-labelledby="fm-title">
+  <div class="mb">
+    <h3 id="fm-title">📁 โฟลเดอร์ใหม่</h3>
+    <div class="mf"><label for="fm-name">ชื่อโฟลเดอร์</label><input type="text" id="fm-name" placeholder="เช่น งาน, ส่วนตัว, เรียน..." maxlength="40"></div>
+    <div class="mf"><label for="fm-desc">คำอธิบาย (ไม่บังคับ)</label><input type="text" id="fm-desc" placeholder="อธิบายหมวดหมู่นี้" maxlength="100"></div>
+    <div class="mf"><label>สีโฟลเดอร์</label><div class="cp-row" id="cp-row"></div></div>
+    <div class="ma">
+      <button class="btn-mc" onclick="closeFM()">ยกเลิก</button>
+      <button class="btn-mok" onclick="saveFolder()">💾 บันทึก</button>
+    </div>
   </div>
 </div>
 
-<!-- Lightbox -->
-<div class="lightbox" id="lightbox" onclick="closeLightbox()">
-  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
-  <img id="lightbox-img" alt="">
+<!-- EDIT ENTRY MODAL -->
+<div class="mo" id="em" role="dialog" aria-modal="true" aria-labelledby="em-title">
+  <div class="mb wide">
+    <h3 id="em-title">✏️ แก้ไขรายการ</h3>
+    <input type="hidden" id="e-id">
+    <div class="mf"><label for="e-act">กิจกรรม / สิ่งที่ทำ</label><input type="text" id="e-act" maxlength="150"></div>
+    <div class="mrow three">
+      <div class="mf"><label for="e-date">วันที่</label><input type="date" id="e-date"></div>
+      <div class="mf"><label for="e-time">เวลา</label><input type="time" id="e-time"></div>
+      <div class="mf"><label for="e-folder">📁 โฟลเดอร์</label><select id="e-folder"><option value="">— ไม่ระบุ —</option></select></div>
+    </div>
+    <div class="mf"><label for="e-sum">สรุปสั้น ๆ</label><input type="text" id="e-sum" placeholder="(ไม่บังคับ)" maxlength="200"></div>
+    <div class="mf"><label for="e-det">รายละเอียด</label><textarea id="e-det"></textarea></div>
+    <div class="mrow">
+      <div class="mf"><label for="e-prob">🔴 ปัญหา</label><textarea id="e-prob"></textarea></div>
+      <div class="mf"><label for="e-sol">🟢 วิธีแก้</label><textarea id="e-sol"></textarea></div>
+    </div>
+    <div class="mf">
+      <label>รูปภาพ</label>
+      <div class="eim-grid" id="eim-grid"></div>
+      <div class="img-add" onclick="document.getElementById('eim-in').click()" tabindex="0" role="button">＋ เพิ่มรูป</div>
+      <input type="file" id="eim-in" accept="image/*" multiple style="display:none" onchange="addEImgs(event)">
+      <div class="size-note" id="esize-note"></div>
+    </div>
+    <div class="ma">
+      <button class="btn-mdel" onclick="delFromEdit()">🗑️ ลบรายการ</button>
+      <button class="btn-mc" onclick="closeEM()">ยกเลิก</button>
+      <button class="btn-mok" id="e-save-btn" onclick="saveEdit()">💾 บันทึกการแก้ไข</button>
+    </div>
+  </div>
 </div>
 
-<!-- Toast -->
-<div class="toast" id="toast"></div>
+<!-- LIGHTBOX -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="ดูรูปภาพ">
+  <button class="lb-x" data-lb="close" aria-label="ปิด">✕</button>
+  <button class="lb-nav lb-prev" data-lb="prev" aria-label="รูปก่อนหน้า">‹</button>
+  <img id="lb-img" alt="">
+  <button class="lb-nav lb-next" data-lb="next" aria-label="รูปถัดไป">›</button>
+  <div class="lb-count" id="lb-count"></div>
+</div>
 
-<script>
-// ─── STATE ───
-let currentUser = null;
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+import {
+  getFirestore, collection, doc, addDoc, deleteDoc, updateDoc,
+  query, where, orderBy, limit, onSnapshot, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+const FB = {
+  apiKey:"AIzaSyDaNqgB403lBTFWSynE-jp_SuwBbOocg_k",
+  authDomain:"daily-journal-77337.firebaseapp.com",
+  projectId:"daily-journal-77337",
+  storageBucket:"daily-journal-77337.firebasestorage.app",
+  messagingSenderId:"747488749345",
+  appId:"1:747488749345:web:07e8f7c6c0bf18a3290060"
+};
+const app = initializeApp(FB);
+const db = getFirestore(app);
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+/* escape for both HTML text and attribute values */
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const escBr = s => esc(s).replace(/\n/g,'<br>');
+/* local date (YYYY-MM-DD) — toISOString() gives UTC and is off by one day
+   between midnight and 07:00 in Thailand */
+const localDate = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const localTime = (d = new Date()) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+function withTimeout(promise, ms = 12000, label = 'การทำงาน') {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label}ใช้เวลานานเกิน ${Math.round(ms/1000)} วินาที — กรุณาตรวจสอบอินเทอร์เน็ตหรือสิทธิ์ Firestore แล้วลองใหม่ (หากเครือข่ายกลับมา รายการอาจถูกบันทึกอัตโนมัติ ลองรีเฟรชดูก่อนบันทึกซ้ำ)`)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+function fmtDate(ds) {
+  if (!ds) return '';
+  const d = new Date(ds + 'T00:00:00');
+  return d.toLocaleDateString('th-TH', { day:'numeric', month:'short', year:'numeric' });
+}
+function fmtDay(ds) {
+  if (!ds) return 'ไม่ระบุวันที่';
+  const d = new Date(ds + 'T00:00:00');
+  const t = localDate();
+  const y = localDate(new Date(Date.now() - 86400000));
+  const base = d.toLocaleDateString('th-TH', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  return ds === t ? `วันนี้ · ${base}` : ds === y ? `เมื่อวาน · ${base}` : base;
+}
+
+const COLORS = ['#c2714f','#4a7c59','#3b82f6','#8b5cf6','#ec4899','#f59e0b','#14b8a6','#ef4444','#6366f1','#84cc16','#f97316','#0ea5e9'];
+function n2c(name) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h<<5)-h);
+  return COLORS[Math.abs(h) % COLORS.length];
+}
+
+let toastTimer;
+function toast(msg, type = '') {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = `toast${type ? ' ' + type : ''}`;
+  void t.offsetWidth;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), type === 'err' ? 5000 : 3000);
+}
+
+/* ---------- State ---------- */
+let myName = localStorage.getItem('jname') || '';
+let vm = 'all';
+let viewOwner = null;
 let entries = [];
-let pendingImages = []; // base64 images for new entry
+let folders = [];
+let allOwners = [];
+let imgs = [];
+let eImgs = [];
+let selFolder = null;
+let groupByFolder = false;
+let editFId = null;
+let unsubE = null, unsubF = null;
+let visibleCount = 20;
+const PAGE = 20;
+let lbList = [], lbIdx = 0;
 
-// ─── INIT ───
+/* ---------- Theme ---------- */
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  $('theme-btn').textContent = t === 'dark' ? '☀️' : '🌙';
+}
+applyTheme(localStorage.getItem('jtheme') ||
+  (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+window.toggleTheme = () => {
+  const n = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  localStorage.setItem('jtheme', n);
+  applyTheme(n);
+};
+
+/* ---------- Connectivity indicator ---------- */
+function updateNet() {
+  const off = navigator.onLine === false;
+  $('net-dot').classList.toggle('off', off);
+  $('net-dot').title = off ? 'ออฟไลน์' : 'ออนไลน์';
+}
+window.addEventListener('online', () => { updateNet(); toast('กลับมาออนไลน์แล้ว','ok'); });
+window.addEventListener('offline', () => { updateNet(); toast('ออฟไลน์อยู่ — การบันทึกจะไม่สำเร็จจนกว่าจะเชื่อมต่อ','err'); });
+
+/* ---------- Init ---------- */
 window.addEventListener('DOMContentLoaded', () => {
-  // set current time
-  const now = new Date();
-  const hh = String(now.getHours()).padStart(2,'0');
-  const mm = String(now.getMinutes()).padStart(2,'0');
-  document.getElementById('f-time').value = `${hh}:${mm}`;
-
-  // restore session
-  const saved = localStorage.getItem('journal_user');
-  if (saved) {
-    currentUser = JSON.parse(saved);
-    loadUserEntries();
-    showApp();
-  }
-
-  updateDateDisplay();
+  $('f-time').value = localTime();
+  $('f-date').value = localDate();
+  setDateDisplay();
+  buildCP();
+  refreshChip();
+  refreshSidebar();
+  restoreDraft();
+  updateNet();
+  subAll();
+  bindEvents();
 });
 
-// ─── DATE ───
-function updateDateDisplay() {
-  const now = new Date();
-  const months = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน',
-    'กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
-  const days = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+function bindEvents() {
+  /* closing floating panels on outside click */
+  document.addEventListener('click', e => {
+    const np = $('name-panel');
+    if (np.classList.contains('show') && !np.contains(e.target) && !e.target.closest('.name-chip'))
+      np.classList.remove('show');
+    if (!e.target.closest('.qf-wrap')) document.querySelectorAll('.qf-pop.show').forEach(p => p.classList.remove('show'));
+  });
 
-  const el1 = document.getElementById('date-num');
-  const el2 = document.getElementById('date-month-yr');
-  const el3 = document.getElementById('sidebar-date-str');
-  if(el1) el1.textContent = now.getDate();
-  if(el2) el2.textContent = `${months[now.getMonth()]} ${now.getFullYear() + 543}`;
-  if(el3) el3.textContent = `วัน${days[now.getDay()]}ที่ ${now.getDate()} ${months[now.getMonth()]}`;
+  /* delegated actions for all dynamically-rendered content
+     (no inline onclick with user data → no quote-breaking / XSS) */
+  document.addEventListener('click', e => {
+    const lbBtn = e.target.closest('[data-lb]');
+    if (lbBtn) { lbAction(lbBtn.dataset.lb); return; }
+    if (e.target === $('lb')) { closeLB(); return; }
+    const t = e.target.closest('[data-act]');
+    if (!t) return;
+    const { act, id, fid, i, name } = t.dataset;
+    switch (act) {
+      case 'selfolder': selF(fid || null); break;
+      case 'editfolder': openFM(fid); break;
+      case 'delfolder': delFolder(fid); break;
+      case 'viewowner': viewOwnerFn(name); break;
+      case 'qf': toggleQF(t, id); break;
+      case 'assign': quickAssign(id, fid || ''); break;
+      case 'edit': openEM(id); break;
+      case 'del': delEntry(id); break;
+      case 'photo': { const en = entries.find(x => x.id === id); if (en) openLB(en.images || [], +i); break; }
+      case 'img-rm': imgs.splice(+i, 1); renderPG(); saveDraft(); break;
+      case 'eimg-rm': eImgs.splice(+i, 1); renderEIM(); break;
+      case 'eimg-open': openLB(eImgs, +i); break;
+      case 'pimg-open': openLB(imgs, +i); break;
+      case 'more': visibleCount += PAGE; renderEntries(); break;
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-act="selfolder"], .upload-zone, .img-add')) {
+      e.preventDefault(); e.target.click();
+    }
+  });
+
+  $('ni').addEventListener('keydown', e => { if (e.key === 'Enter') applyName(); });
+  $('fm-name').addEventListener('keydown', e => { if (e.key === 'Enter') saveFolder(); });
+  $('fm').addEventListener('click', e => { if (e.target === $('fm')) closeFM(); });
+  $('em').addEventListener('click', e => { if (e.target === $('em')) closeEM(); });
+
+  /* filters */
+  let st;
+  $('search').addEventListener('input', () => { clearTimeout(st); st = setTimeout(() => { visibleCount = PAGE; renderEntries(); }, 180); });
+  $('dfilter').addEventListener('change', () => { visibleCount = PAGE; renderEntries(); });
+  $('sort-sel').addEventListener('change', () => { visibleCount = PAGE; renderEntries(); });
+
+  /* draft autosave */
+  ['f-act','f-date','f-time','f-sum','f-det','f-prob','f-sol','f-folder'].forEach(id => $(id).addEventListener('input', saveDraft));
+
+  /* keyboard shortcuts */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if ($('lb').classList.contains('show')) closeLB();
+      else if ($('em').classList.contains('show')) closeEM();
+      else if ($('fm').classList.contains('show')) closeFM();
+      else $('name-panel').classList.remove('show');
+    }
+    if ($('lb').classList.contains('show')) {
+      if (e.key === 'ArrowLeft') lbAction('prev');
+      if (e.key === 'ArrowRight') lbAction('next');
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      if ($('em').classList.contains('show')) saveEdit();
+      else if (document.activeElement && document.activeElement.closest('.new-card')) saveEntry();
+    }
+  });
+
+  /* drag & drop / paste images */
+  const drop = $('drop');
+  ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('drag'); }));
+  ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('drag'); }));
+  drop.addEventListener('drop', e => processFiles(e.dataTransfer.files, imgs, renderPG, 'size-note'));
+  document.addEventListener('paste', e => {
+    if ($('em').classList.contains('show')) return;
+    const files = [...(e.clipboardData?.files || [])].filter(f => f.type.startsWith('image/'));
+    if (files.length) processFiles(files, imgs, renderPG, 'size-note');
+  });
+
+  window.addEventListener('beforeunload', e => {
+    if (hasDraft()) { e.preventDefault(); e.returnValue = ''; }
+  });
 }
 
-// ─── LOGIN AVATAR ───
-function previewLoginAvatar(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    const img = document.getElementById('login-avatar-preview');
-    const icon = document.querySelector('.avatar-icon');
-    img.src = e.target.result;
-    img.style.display = 'block';
-    icon.style.display = 'none';
-  };
-  reader.readAsDataURL(file);
+/* ---------- Name panel ---------- */
+window.toggleNP = () => {
+  const np = $('name-panel');
+  np.classList.toggle('show');
+  if (np.classList.contains('show')) {
+    $('ni').value = myName;
+    $('ni').focus();
+    renderKnown();
+  }
+};
+window.applyName = () => {
+  const v = $('ni').value.trim();
+  if (!v) { toast('กรุณากรอกชื่อ','err'); return; }
+  myName = v; localStorage.setItem('jname', myName);
+  viewOwner = null;
+  $('name-panel').classList.remove('show');
+  refreshChip(); refreshSidebar(); subAll();
+  toast(`✅ ตั้งชื่อเป็น "${myName}" แล้ว`,'ok');
+};
+window.setVM = (m) => {
+  vm = m;
+  $('vtab-my').classList.toggle('active', m === 'my');
+  $('vtab-all').classList.toggle('active', m === 'all');
+  viewOwner = null;
+  selFolder = null;
+  visibleCount = PAGE;
+  $('name-panel').classList.remove('show');
+  subAll(); refreshSidebar();
+  if (m === 'my' && !myName) toast('ตั้งชื่อก่อนเพื่อดูรายการของคุณ','err');
+};
+function viewOwnerFn(name) {
+  viewOwner = name; vm = 'all'; selFolder = null; visibleCount = PAGE;
+  $('vtab-my').classList.remove('active');
+  $('vtab-all').classList.add('active');
+  $('name-panel').classList.remove('show');
+  subAll(); refreshSidebar();
 }
 
-// ─── LOGIN ───
-function doLogin() {
-  const name = document.getElementById('login-name').value.trim();
-  const pass = document.getElementById('login-pass').value.trim();
-  const avatarImg = document.getElementById('login-avatar-preview');
+function refreshChip() {
+  $('chip-av').textContent = myName ? myName[0].toUpperCase() : '?';
+  $('chip-lbl').textContent = myName || 'ตั้งชื่อของคุณ';
+}
+function refreshSidebar() {
+  const dn = viewOwner ? viewOwner : (vm === 'my' ? (myName || '—') : 'ทุกคน');
+  $('pname').textContent = dn;
+  $('pav').textContent = (dn && dn !== 'ทุกคน' && dn !== '—') ? dn[0].toUpperCase() : '🌐';
 
-  if (!name) { showToast('กรุณากรอกชื่อของคุณ', 'error'); return; }
-  if (pass.length < 4) { showToast('รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร', 'error'); return; }
-
-  // check existing user
-  const users = JSON.parse(localStorage.getItem('journal_users') || '{}');
-  if (users[name]) {
-    if (users[name].password !== pass) {
-      showToast('รหัสผ่านไม่ถูกต้อง', 'error');
-      return;
-    }
-    currentUser = users[name];
-    if (avatarImg.src && avatarImg.style.display !== 'none') {
-      currentUser.avatar = avatarImg.src;
-      users[name].avatar = avatarImg.src;
-      localStorage.setItem('journal_users', JSON.stringify(users));
-    }
+  const vb = $('vbadge'), vt = $('vtxt'), rn = $('rn');
+  const showOther = viewOwner && viewOwner !== myName;
+  if (showOther) {
+    vb.className = 'vbadge other'; vt.textContent = `กำลังดู: ${viewOwner}`;
+    $('rn-own').textContent = viewOwner;
+    rn.classList.add('show');
+  } else if (vm === 'all' && !viewOwner) {
+    vb.className = 'vbadge other'; vt.textContent = 'กำลังดูรายการของทุกคน'; rn.classList.remove('show');
   } else {
-    currentUser = {
-      name,
-      password: pass,
-      avatar: (avatarImg.src && avatarImg.style.display !== 'none') ? avatarImg.src : null
-    };
-    users[name] = currentUser;
-    localStorage.setItem('journal_users', JSON.stringify(users));
-    showToast('สร้างบัญชีสำเร็จ ยินดีต้อนรับ!', 'success');
+    vb.className = 'vbadge'; vt.textContent = myName ? `บันทึกในชื่อ: ${myName}` : 'ยังไม่ได้ตั้งชื่อ'; rn.classList.remove('show');
   }
-
-  localStorage.setItem('journal_user', JSON.stringify(currentUser));
-  recordLoginLog('login');
-  loadUserEntries();
-  showApp();
+  $('save-btn').disabled = !myName;
+  $('ch-sub').textContent = myName ? `บันทึกในชื่อ: ${myName}` : '⚠️ ตั้งชื่อก่อนบันทึก';
 }
 
-function doLogout() {
-  recordLoginLog('logout');
-  localStorage.removeItem('journal_user');
-  currentUser = null;
-  entries = [];
-  document.getElementById('app-screen').style.display = 'none';
-  document.getElementById('login-screen').style.display = 'flex';
-  document.getElementById('login-name').value = '';
-  document.getElementById('login-pass').value = '';
+function setDateDisplay() {
+  const now = new Date();
+  $('dday').textContent = now.getDate();
+  $('dsub').textContent = now.toLocaleDateString('th-TH', { month:'long', year:'numeric' });
+  $('psub').textContent = now.toLocaleDateString('th-TH', { weekday:'long', day:'numeric', month:'long' });
 }
 
-// ─── LOGIN LOG (shared across all users, readable by admin) ───
-function recordLoginLog(action) {
-  if (!currentUser) return;
-  const logs = JSON.parse(localStorage.getItem('journal_login_logs') || '[]');
-  logs.push({
-    name: currentUser.name,
-    action, // 'login' | 'logout'
-    ts: new Date().toISOString(),
-    ua: navigator.userAgent.substring(0, 120)
-  });
-  // keep last 2000 entries
-  if (logs.length > 2000) logs.splice(0, logs.length - 2000);
-  localStorage.setItem('journal_login_logs', JSON.stringify(logs));
+/* ---------- Color picker ---------- */
+function buildCP() {
+  $('cp-row').innerHTML = COLORS.map(c =>
+    `<div class="cdot" style="background:${c}" data-c="${c}" role="button" tabindex="0" aria-label="สี ${c}"></div>`).join('');
+  $('cp-row').onclick = e => { const d = e.target.closest('.cdot'); if (d) pickC(d.dataset.c); };
+  $('cp-row').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { const d = e.target.closest('.cdot'); if (d) { e.preventDefault(); pickC(d.dataset.c); } } };
+  pickC(COLORS[0]);
+}
+function pickC(c) {
+  document.querySelectorAll('.cdot').forEach(d => d.classList.toggle('sel', d.dataset.c === c));
+}
+const getC = () => document.querySelector('.cdot.sel')?.dataset.c || COLORS[0];
+
+/* ---------- Subscriptions ----------
+   No composite index needed: owner-scoped queries are sorted client-side. */
+function subAll() { subEntries(); subFolders(); }
+
+function subFolders() {
+  if (unsubF) unsubF();
+  if (!myName) { folders = []; renderFolderSidebar(); renderFolderSelects(); return; }
+  const q = query(collection(db,'folders'), where('owner','==',myName));
+  unsubF = onSnapshot(q, snap => {
+    folders = snap.docs.map(d => ({ id:d.id, ...d.data() }))
+      .sort((a,b) => (a.createdAt?.toMillis?.() ?? Infinity) - (b.createdAt?.toMillis?.() ?? Infinity));
+    renderFolderSidebar();
+    renderFolderSelects();
+    renderEntries();
+  }, err => toast('ซิงค์โฟลเดอร์ผิดพลาด: ' + err.message,'err'));
 }
 
-function loadUserEntries() {
-  const key = `journal_entries_${currentUser.name}`;
-  entries = JSON.parse(localStorage.getItem(key) || '[]');
+function subEntries() {
+  if (unsubE) unsubE();
+  let q;
+  const owner = viewOwner || (vm === 'my' ? myName : null);
+  if (owner) q = query(collection(db,'entries'), where('owner','==',owner));
+  else if (vm === 'my') { entries = []; allOwners = []; renderEntries(); updateStats(); renderKnown(); return; }
+  else q = query(collection(db,'entries'), orderBy('createdAt','desc'), limit(500));
+  unsubE = onSnapshot(q, snap => {
+    entries = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+    if (!owner || !allOwners.length) {
+      allOwners = [...new Set(entries.map(e => e.owner).filter(Boolean))].sort();
+    } else {
+      allOwners = [...new Set([...allOwners, ...entries.map(e => e.owner).filter(Boolean)])].sort();
+    }
+    renderFolderSidebar(); renderEntries(); updateStats(); renderKnown();
+  }, err => toast('ซิงค์รายการผิดพลาด: ' + err.message,'err'));
 }
 
-function saveUserEntries() {
-  const key = `journal_entries_${currentUser.name}`;
-  localStorage.setItem(key, JSON.stringify(entries));
+/* ---------- Known users ---------- */
+function renderKnown() {
+  const list = $('known-list'); if (!list) return;
+  if (!allOwners.length) { list.innerHTML = '<div style="font-size:13px;color:var(--ink-muted);padding:6px 4px">ยังไม่มีรายการในระบบ</div>'; return; }
+  list.innerHTML = allOwners.map(name => {
+    const cnt = entries.filter(e => e.owner === name).length;
+    return `<div class="kn-item${viewOwner === name ? ' active' : ''}" data-act="viewowner" data-name="${esc(name)}" tabindex="0">
+      <div class="kn-av" style="background:${n2c(name)}">${esc(name[0].toUpperCase())}</div>
+      <span class="kn-lbl">${esc(name)}${name === myName ? '<span style="font-size:10px;color:var(--accent)"> (ฉัน)</span>' : ''}</span>
+      <span class="kn-cnt">${cnt}</span>
+    </div>`;
+  }).join('');
 }
 
-// ─── SHOW APP ───
-function showApp() {
-  document.getElementById('login-screen').style.display = 'none';
-  document.getElementById('app-screen').style.display = 'block';
-
-  // set user info
-  const name = currentUser.name;
-  const initial = name.charAt(0).toUpperCase();
-
-  document.getElementById('header-name').textContent = name;
-  document.getElementById('header-avatar-initial').textContent = initial;
-  document.getElementById('sidebar-name').textContent = name;
-  document.getElementById('sidebar-avatar-initial').textContent = initial;
-
-  if (currentUser.avatar) {
-    ['header-avatar-img','sidebar-avatar-img'].forEach(id => {
-      const img = document.getElementById(id);
-      img.src = currentUser.avatar;
-      img.style.display = 'block';
-      img.previousElementSibling && (img.previousElementSibling.style.display = 'none');
-    });
-    document.getElementById('header-avatar-initial').style.display = 'none';
-    document.getElementById('sidebar-avatar-initial').style.display = 'none';
+/* ---------- Folder CRUD ---------- */
+window.openFM = (fid) => {
+  if (!myName) { toast('กรุณาตั้งชื่อก่อน','err'); return; }
+  editFId = fid || null;
+  if (fid) {
+    const f = folders.find(x => x.id === fid); if (!f) return;
+    $('fm-title').textContent = '✏️ แก้ไขโฟลเดอร์';
+    $('fm-name').value = f.name;
+    $('fm-desc').value = f.desc || '';
+    pickC(f.color);
+  } else {
+    $('fm-title').textContent = '📁 โฟลเดอร์ใหม่';
+    $('fm-name').value = ''; $('fm-desc').value = '';
+    pickC(COLORS[folders.length % COLORS.length]);
   }
-
-  renderEntries();
+  $('fm').classList.add('show');
+  setTimeout(() => $('fm-name').focus(), 80);
+};
+window.closeFM = () => { $('fm').classList.remove('show'); editFId = null; };
+window.saveFolder = async () => {
+  const name = $('fm-name').value.trim();
+  if (!name) { toast('กรุณากรอกชื่อโฟลเดอร์','err'); return; }
+  if (folders.some(f => f.id !== editFId && f.name.toLowerCase() === name.toLowerCase())) {
+    toast('มีโฟลเดอร์ชื่อนี้อยู่แล้ว','err'); return;
+  }
+  const color = getC(), desc = $('fm-desc').value.trim();
+  const btn = document.querySelector('#fm .btn-mok');
+  btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+  try {
+    if (editFId) {
+      await withTimeout(updateDoc(doc(db,'folders',editFId), { name, color, desc }), 12000, 'การอัปเดตโฟลเดอร์');
+      toast('✅ อัปเดตโฟลเดอร์แล้ว','ok');
+    } else {
+      await withTimeout(addDoc(collection(db,'folders'), { owner:myName, name, color, desc, createdAt:serverTimestamp() }), 12000, 'การสร้างโฟลเดอร์');
+      toast('📁 สร้างโฟลเดอร์แล้ว','ok');
+    }
+    closeFM();
+  } catch (e) { toast('เกิดข้อผิดพลาด: ' + e.message,'err'); }
+  finally { btn.disabled = false; btn.textContent = '💾 บันทึก'; }
+};
+async function delFolder(fid) {
+  const f = folders.find(x => x.id === fid); if (!f) return;
+  const cnt = entries.filter(e => e.folderId === fid).length;
+  if (!confirm(`ลบโฟลเดอร์ "${f.name}" ใช่หรือไม่?${cnt ? `\n(${cnt} รายการจะถูกนำออกจากโฟลเดอร์นี้)` : ''}`)) return;
+  try {
+    const up = entries.filter(e => e.folderId === fid && e.owner === myName);
+    await withTimeout(Promise.all(up.map(e => updateDoc(doc(db,'entries',e.id), { folderId:'' }))), 15000, 'การจัดเรียงรายการ');
+    await withTimeout(deleteDoc(doc(db,'folders',fid)), 12000, 'การลบโฟลเดอร์');
+    if (selFolder === fid) selF(null);
+    toast('ลบโฟลเดอร์แล้ว');
+  } catch (e) { toast('เกิดข้อผิดพลาด: ' + e.message,'err'); }
 }
 
-// ─── ENTRY IMAGES ───
-function handleEntryImages(event) {
-  const files = Array.from(event.target.files);
-  files.forEach(file => {
-    const reader = new FileReader();
-    reader.onload = e => {
-      pendingImages.push(e.target.result);
-      renderImagePreviews();
-    };
-    reader.readAsDataURL(file);
-  });
-  event.target.value = '';
+function selF(fid) {
+  selFolder = fid; visibleCount = PAGE;
+  renderFolderSidebar(); renderEntries();
 }
 
-function renderImagePreviews() {
-  const grid = document.getElementById('img-preview-grid');
-  grid.innerHTML = pendingImages.map((src, i) => `
-    <div class="preview-thumb">
-      <img src="${src}" alt="รูป ${i+1}">
-      <button class="remove-img" onclick="removeImage(${i})">✕</button>
-    </div>
-  `).join('');
+function updateHead() {
+  const h = $('list-head');
+  const sfx = viewOwner ? ` — โดย ${esc(viewOwner)}` : (vm === 'all' ? ' — ทุกคน' : '');
+  const sub = `<span style="font-size:14px;font-weight:400;color:var(--ink-muted)">${sfx}</span>`;
+  const f = selFolder && folders.find(x => x.id === selFolder);
+  h.innerHTML = f
+    ? `<span style="background:${esc(f.color)}20;color:${esc(f.color)};padding:3px 10px;border-radius:20px;font-size:14px;font-weight:600">📁 ${esc(f.name)}</span>${sub}`
+    : `รายการทั้งหมด${sub}`;
 }
 
-function removeImage(i) {
-  pendingImages.splice(i, 1);
-  renderImagePreviews();
-}
+function renderFolderSidebar() {
+  const list = $('folder-list');
+  const lookingAtSomeoneElse = !!(viewOwner && viewOwner !== myName);
+  $('btn-nf').style.display = (!myName || lookingAtSomeoneElse) ? 'none' : '';
+  $('fi-all').className = `fi-all${selFolder === null ? ' active' : ''}`;
+  $('cnt-all').textContent = entries.length;
+  list.querySelectorAll('.fi').forEach(el => el.remove());
+  if (!myName || lookingAtSomeoneElse) return;
 
-// ─── SAVE ENTRY ───
-function saveEntry() {
-  const activity = document.getElementById('f-activity').value.trim();
-  const time = document.getElementById('f-time').value;
-  const detail = document.getElementById('f-detail').value.trim();
-  const problem = document.getElementById('f-problem').value.trim();
-  const solution = document.getElementById('f-solution').value.trim();
-
-  if (!activity) { showToast('กรุณาระบุกิจกรรมที่ทำ', 'error'); return; }
-  if (!time) { showToast('กรุณาระบุเวลา', 'error'); return; }
-
-  const now = new Date();
-  const entry = {
-    id: Date.now(),
-    date: now.toISOString().split('T')[0],
-    time,
-    activity,
-    detail,
-    problem,
-    solution,
-    images: [...pendingImages],
-    createdAt: now.toISOString()
-  };
-
-  entries.unshift(entry);
-  saveUserEntries();
-  clearForm();
-  renderEntries();
-  showToast('✅ บันทึกสำเร็จ!', 'success');
-}
-
-// ─── CLEAR FORM ───
-function clearForm() {
-  ['f-activity','f-detail','f-problem','f-solution'].forEach(id => document.getElementById(id).value = '');
-  const now = new Date();
-  document.getElementById('f-time').value = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-  pendingImages = [];
-  renderImagePreviews();
-}
-
-// ─── DELETE ENTRY ───
-function deleteEntry(id) {
-  if (!confirm('ลบรายการนี้?')) return;
-  entries = entries.filter(e => e.id !== id);
-  saveUserEntries();
-  renderEntries();
-  showToast('ลบรายการแล้ว');
-}
-
-// ─── RENDER ENTRIES ───
-function renderEntries() {
-  const search = document.getElementById('search-input').value.toLowerCase();
-  const dateF = document.getElementById('date-filter').value;
-
-  let filtered = entries.filter(e => {
-    const matchSearch = !search ||
-      e.activity.toLowerCase().includes(search) ||
-      (e.detail && e.detail.toLowerCase().includes(search)) ||
-      (e.problem && e.problem.toLowerCase().includes(search)) ||
-      (e.solution && e.solution.toLowerCase().includes(search));
-    const matchDate = !dateF || e.date === dateF;
-    return matchSearch && matchDate;
-  });
-
-  const list = document.getElementById('entries-list');
-  const todayStr = new Date().toISOString().split('T')[0];
-
-  if (filtered.length === 0) {
-    list.innerHTML = `
-      <div class="empty-state">
-        <div class="empty-icon">📭</div>
-        <h3>${entries.length === 0 ? 'ยังไม่มีรายการ' : 'ไม่พบรายการที่ค้นหา'}</h3>
-        <p>${entries.length === 0 ? 'เริ่มบันทึกกิจกรรมแรกของคุณได้เลย!' : 'ลองเปลี่ยนคำค้นหาหรือวันที่'}</p>
+  if (!folders.length) {
+    const hint = document.createElement('div');
+    hint.className = 'fi hint';
+    hint.textContent = 'ยังไม่มีโฟลเดอร์ — กด "＋ โฟลเดอร์ใหม่" เพื่อสร้างหมวดหมู่';
+    list.appendChild(hint);
+    return;
+  }
+  folders.forEach(f => {
+    const cnt = entries.filter(e => e.folderId === f.id).length;
+    const div = document.createElement('div');
+    div.className = `fi${selFolder === f.id ? ' active' : ''}`;
+    div.dataset.act = 'selfolder'; div.dataset.fid = f.id; div.tabIndex = 0;
+    div.innerHTML = `
+      <div class="fdot" style="background:${esc(f.color)}"></div>
+      <span class="fn" title="${esc(f.desc || f.name)}">${esc(f.name)}</span>
+      <span class="fc">${cnt}</span>
+      <div class="fa">
+        <button class="bfa" data-act="editfolder" data-fid="${esc(f.id)}" title="แก้ไข" aria-label="แก้ไขโฟลเดอร์">✏️</button>
+        <button class="bfa d" data-act="delfolder" data-fid="${esc(f.id)}" title="ลบ" aria-label="ลบโฟลเดอร์">🗑️</button>
       </div>`;
-  } else {
-    list.innerHTML = filtered.map(e => renderEntryCard(e)).join('');
-  }
-
-  // stats
-  document.getElementById('stat-total').textContent = entries.length;
-  document.getElementById('stat-today').textContent = entries.filter(e => e.date === todayStr).length;
-  document.getElementById('stat-photos').textContent = entries.filter(e => e.images && e.images.length > 0).length;
-  document.getElementById('stat-solved').textContent = entries.filter(e => e.solution && e.solution.trim()).length;
+    list.appendChild(div);
+  });
 }
 
-function renderEntryCard(e) {
-  const dateFormatted = formatDate(e.date);
-  const photosHtml = e.images && e.images.length > 0
-    ? `<div class="entry-photos">${e.images.map(src =>
-        `<div class="entry-photo" onclick="openLightbox('${src}')"><img src="${src}" alt="รูปภาพ"></div>`
-      ).join('')}</div>` : '';
+function renderFolderSelects() {
+  ['f-folder','e-folder'].forEach(id => {
+    const sel = $(id); if (!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">— ไม่ระบุ —</option>' +
+      folders.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
+    if (cur && folders.some(f => f.id === cur)) sel.value = cur;
+  });
+}
 
+/* ---------- Images ---------- */
+function compressImage(file, maxDim = 1280, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        if (width > height) { height = Math.round(height * maxDim / width); width = maxDim; }
+        else { width = Math.round(width * maxDim / height); height = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, width, height); /* avoid black bg on transparent PNG */
+      ctx.drawImage(img, 0, 0, width, height);
+      resolve(canvas.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('ไม่สามารถอ่านรูปภาพได้')); };
+    img.src = url;
+  });
+}
+const IMAGES_BYTE_BUDGET = 900000;
+const imagesByteSize = arr => arr.reduce((s, x) => s + (x ? x.length : 0), 0);
+
+function updateSizeNote(arr, noteId) {
+  const n = $(noteId); if (!n) return;
+  if (!arr.length) { n.textContent = ''; n.className = 'size-note'; return; }
+  const used = imagesByteSize(arr), pct = Math.round(used / IMAGES_BYTE_BUDGET * 100);
+  n.textContent = `ใช้พื้นที่รูปภาพ ${Math.round(used/1024)} KB จาก ${Math.round(IMAGES_BYTE_BUDGET/1024)} KB (${pct}%)`;
+  n.className = 'size-note' + (pct > 100 ? ' warn' : '');
+}
+
+async function processFiles(fileList, target, render, noteId) {
+  const files = [...fileList].filter(f => f.type.startsWith('image/'));
+  if (!files.length) return;
+  for (const file of files) {
+    try {
+      let q = 0.72, dim = 1280, data = await compressImage(file, dim, q);
+      /* progressively shrink if this single photo would blow the budget */
+      while (imagesByteSize(target) + data.length > IMAGES_BYTE_BUDGET && dim > 480) {
+        dim = Math.round(dim * 0.75); q = Math.max(0.5, q - 0.05);
+        data = await compressImage(file, dim, q);
+      }
+      target.push(data);
+      render();
+    } catch (err) { toast('ประมวลผลรูปภาพไม่สำเร็จ: ' + err.message,'err'); }
+  }
+  if (imagesByteSize(target) > IMAGES_BYTE_BUDGET) toast('⚠️ รูปภาพรวมใหญ่เกินไป — ลบออกสักรูปก่อนบันทึก','err');
+  if (render === renderPG) saveDraft();
+}
+window.addImgs = async e => { const f = [...e.target.files]; e.target.value = ''; await processFiles(f, imgs, renderPG, 'size-note'); };
+window.addEImgs = async e => { const f = [...e.target.files]; e.target.value = ''; await processFiles(f, eImgs, renderEIM, 'esize-note'); };
+
+function renderPG() {
+  $('pg').innerHTML = imgs.map((s,i) => `
+    <div class="pt"><img src="${s}" alt="รูปที่ ${i+1}" data-act="pimg-open" data-i="${i}">
+    <button class="rm" data-act="img-rm" data-i="${i}" aria-label="ลบรูป">✕</button></div>`).join('');
+  updateSizeNote(imgs, 'size-note');
+}
+function renderEIM() {
+  $('eim-grid').innerHTML = eImgs.map((s,i) => `
+    <div class="eim-thumb"><img src="${s}" alt="รูปที่ ${i+1}" data-act="eimg-open" data-i="${i}">
+    <button class="eim-rm" data-act="eimg-rm" data-i="${i}" aria-label="ลบรูป">✕</button></div>`).join('');
+  updateSizeNote(eImgs, 'esize-note');
+}
+
+/* ---------- Draft autosave ---------- */
+const DRAFT_FIELDS = ['f-act','f-date','f-time','f-sum','f-det','f-prob','f-sol','f-folder'];
+function hasDraft() {
+  return ['f-act','f-sum','f-det','f-prob','f-sol'].some(id => $(id).value.trim()) || imgs.length > 0;
+}
+function saveDraft() {
+  try {
+    if (!hasDraft()) { localStorage.removeItem('jdraft'); return; }
+    const d = {}; DRAFT_FIELDS.forEach(id => d[id] = $(id).value);
+    localStorage.setItem('jdraft', JSON.stringify(d));
+  } catch {}
+}
+function restoreDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem('jdraft') || 'null');
+    if (!d) return;
+    if (!['f-act','f-sum','f-det','f-prob','f-sol'].some(k => d[k] && d[k].trim())) return;
+    DRAFT_FIELDS.forEach(id => { if (d[id] != null && id !== 'f-folder') $(id).value = d[id]; });
+    $('draft-note').classList.add('show');
+  } catch {}
+}
+
+/* ---------- Save entry ---------- */
+window.saveEntry = async () => {
+  if (!myName) { toast('กรุณาตั้งชื่อก่อนบันทึก','err'); toggleNP(); return; }
+  const act = $('f-act').value.trim();
+  const tm = $('f-time').value;
+  const dt = $('f-date').value || localDate();
+  if (!act) { toast('กรุณากรอกกิจกรรม','err'); $('f-act').focus(); return; }
+  if (!tm) { toast('กรุณากรอกเวลา','err'); return; }
+  if (navigator.onLine === false) { toast('ดูเหมือนคุณออฟไลน์อยู่ — เชื่อมต่อใหม่แล้วลองอีกครั้ง','err'); return; }
+  if (imagesByteSize(imgs) > IMAGES_BYTE_BUDGET) { toast('❌ รูปภาพเกินขีดจำกัดของ Firestore — ลบออกสักรูปแล้วลองใหม่','err'); return; }
+  const btn = $('save-btn');
+  btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+  try {
+    const chosenFolder = $('f-folder').value || '';
+    await withTimeout(addDoc(collection(db,'entries'), {
+      owner: myName, date: dt, time: tm, activity: act,
+      summary: $('f-sum').value.trim(),
+      detail: $('f-det').value.trim(),
+      problem: $('f-prob').value.trim(),
+      solution: $('f-sol').value.trim(),
+      folderId: chosenFolder,
+      images: [...imgs],
+      createdAt: serverTimestamp()
+    }), 12000, 'การบันทึกกิจกรรม');
+    /* keep chosen folder for the next entry – usually you log several in a row */
+    clearF(true);
+    toast(!chosenFolder && folders.length ? '✅ บันทึกแล้ว (ยังไม่ได้เลือกโฟลเดอร์ — กด 📁 ที่การ์ดเพื่อจัดหมวดหมู่ทีหลังได้)' : '✅ บันทึกสำเร็จ!','ok');
+  } catch (e) { toast('บันทึกไม่สำเร็จ: ' + e.message,'err'); }
+  finally { btn.textContent = '💾 บันทึก'; refreshSidebar(); }
+};
+window.clearF = (keepFolder = false) => {
+  ['f-act','f-sum','f-det','f-prob','f-sol'].forEach(id => $(id).value = '');
+  $('f-time').value = localTime();
+  $('f-date').value = localDate();
+  if (keepFolder !== true) $('f-folder').value = '';
+  imgs = []; renderPG();
+  $('draft-note').classList.remove('show');
+  try { localStorage.removeItem('jdraft'); } catch {}
+};
+
+/* ---------- Edit modal ---------- */
+function openEM(id) {
+  const e = entries.find(x => x.id === id); if (!e) return;
+  if (!myName || e.owner !== myName) { toast('แก้ไขได้เฉพาะรายการของตัวเอง','err'); return; }
+  $('e-id').value = id;
+  $('e-act').value = e.activity || '';
+  $('e-date').value = e.date || localDate();
+  $('e-time').value = e.time || '';
+  $('e-sum').value = e.summary || '';
+  $('e-det').value = e.detail || '';
+  $('e-prob').value = e.problem || '';
+  $('e-sol').value = e.solution || '';
+  renderFolderSelects();
+  $('e-folder').value = e.folderId || '';
+  eImgs = [...(e.images || [])];
+  renderEIM();
+  $('em').classList.add('show');
+  setTimeout(() => $('e-act').focus(), 80);
+}
+window.closeEM = () => { $('em').classList.remove('show'); eImgs = []; };
+
+window.saveEdit = async () => {
+  const id = $('e-id').value;
+  const act = $('e-act').value.trim();
+  if (!act) { toast('กรุณากรอกกิจกรรม','err'); return; }
+  if (imagesByteSize(eImgs) > IMAGES_BYTE_BUDGET) { toast('❌ รูปภาพเกินขีดจำกัดของ Firestore — ลบออกสักรูปแล้วลองใหม่','err'); return; }
+  const btn = $('e-save-btn');
+  btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+  try {
+    await withTimeout(updateDoc(doc(db,'entries',id), {
+      activity: act, time: $('e-time').value, date: $('e-date').value || localDate(),
+      summary: $('e-sum').value.trim(),
+      detail: $('e-det').value.trim(),
+      problem: $('e-prob').value.trim(),
+      solution: $('e-sol').value.trim(),
+      folderId: $('e-folder').value || '',
+      images: [...eImgs],
+      updatedAt: serverTimestamp()
+    }), 12000, 'การบันทึกการแก้ไข');
+    closeEM();
+    toast('✅ บันทึกการแก้ไขแล้ว!','ok');
+  } catch (e) { toast('เกิดข้อผิดพลาด: ' + e.message,'err'); }
+  finally { btn.disabled = false; btn.textContent = '💾 บันทึกการแก้ไข'; }
+};
+window.delFromEdit = async () => { const id = $('e-id').value; if (await delEntry(id)) closeEM(); };
+
+async function delEntry(id) {
+  const e = entries.find(x => x.id === id);
+  if (!myName) { toast('กรุณาตั้งชื่อก่อนลบ','err'); toggleNP(); return false; }
+  if (e && e.owner !== myName) { toast('ลบได้เฉพาะรายการของตัวเอง','err'); return false; }
+  if (!confirm(`ต้องการลบรายการ "${e?.activity || ''}" ใช่หรือไม่?\nการลบไม่สามารถกู้คืนได้`)) return false;
+  try {
+    await withTimeout(deleteDoc(doc(db,'entries',id)), 12000, 'การลบรายการ');
+    toast('ลบรายการแล้ว');
+    return true;
+  } catch (er) { toast('เกิดข้อผิดพลาด: ' + er.message,'err'); return false; }
+}
+
+/* ---------- Rendering entries ---------- */
+window.toggleGroup = () => {
+  groupByFolder = !groupByFolder;
+  $('group-btn').classList.toggle('on', groupByFolder);
+  renderEntries();
+};
+
+function getFiltered() {
+  const s = $('search').value.trim().toLowerCase();
+  const df = $('dfilter').value;
+  const dir = $('sort-sel').value === 'asc' ? 1 : -1;
+  const keyOf = e => `${e.date || ''} ${e.time || ''}`;
+  return entries
+    .filter(e => {
+      const mF = !selFolder || e.folderId === selFolder;
+      const mS = !s || ['activity','detail','summary','problem','solution','owner'].some(k => (e[k] || '').toLowerCase().includes(s));
+      const mD = !df || e.date === df;
+      return mF && mS && mD;
+    })
+    .sort((a, b) => {
+      const c = keyOf(a).localeCompare(keyOf(b));
+      if (c) return c * dir;
+      return ((a.createdAt?.toMillis?.() ?? Infinity) - (b.createdAt?.toMillis?.() ?? Infinity)) * dir;
+    });
+}
+
+window.renderEntries = () => {
+  const list = $('entries-list');
+  updateHead();
+
+  if (vm === 'my' && !myName && !viewOwner) {
+    $('result-count').textContent = '';
+    list.innerHTML = `<div class="empty"><div class="ei">👤</div><h3>ยังไม่ได้ตั้งชื่อ</h3><p>กดที่ชื่อมุมขวาบนเพื่อตั้งชื่อ หรือสลับไปดู "ทุกคน"</p></div>`;
+    return;
+  }
+  const filtered = getFiltered();
+  $('result-count').textContent = entries.length ? `แสดง ${Math.min(visibleCount, filtered.length)} จาก ${filtered.length} รายการ` : '';
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty"><div class="ei">📭</div><h3>${entries.length ? 'ไม่พบรายการที่ตรงกัน' : 'ยังไม่มีรายการ'}</h3><p>${entries.length ? 'ลองเปลี่ยนคำค้นหาหรือตัวกรอง' : 'เริ่มบันทึกกิจกรรมแรกของคุณได้เลย!'}</p></div>`;
+    return;
+  }
+
+  const shown = filtered.slice(0, visibleCount);
+  const canGroup = groupByFolder && !selFolder && !(viewOwner && viewOwner !== myName);
+  let html;
+
+  if (canGroup) {
+    const groupsOrder = [...folders, { id:'', name:'ไม่มีโฟลเดอร์', color:'#8888aa' }];
+    const buckets = {}; groupsOrder.forEach(g => buckets[g.id] = []);
+    shown.forEach(e => {
+      const fid = (e.owner === myName && e.folderId && buckets[e.folderId]) ? e.folderId : '';
+      buckets[fid].push(e);
+    });
+    html = groupsOrder.filter(g => buckets[g.id].length).map(g => `
+      <div class="fg-group">
+        <div class="fg-head"><div class="fg-dot" style="background:${esc(g.color)}"></div>
+          <span class="fg-name">${esc(g.name)}</span><span class="fg-count">${buckets[g.id].length}</span></div>
+        <div class="entries-list">${buckets[g.id].map(renderCard).join('')}</div>
+      </div>`).join('');
+  } else {
+    let lastDay = null;
+    html = shown.map(e => {
+      const head = e.date !== lastDay ? `<div class="day-head">${esc(fmtDay(e.date))}</div>` : '';
+      lastDay = e.date;
+      return head + renderCard(e);
+    }).join('');
+  }
+
+  if (filtered.length > shown.length) {
+    html += `<div class="more-wrap"><button class="btn-clr" data-act="more">แสดงเพิ่ม (${filtered.length - shown.length} รายการ)</button></div>`;
+  }
+  list.innerHTML = html;
+};
+
+function renderCard(e) {
+  const folder = e.folderId && e.owner === myName ? folders.find(f => f.id === e.folderId) : null;
+  const ac = folder ? folder.color : n2c(e.owner || '?');
+  const isOwn = !!myName && e.owner === myName;
+  const showOwner = vm === 'all' || viewOwner;
+  const fBadge = folder ? `<span class="badge bf" style="background:${esc(folder.color)}">📁 ${esc(folder.name)}</span>` : '';
+  const oBadge = showOwner ? `<span class="badge bo">👤 ${esc(e.owner || '?')}</span>` : '';
+  const photos = e.images?.length
+    ? `<div class="e-photos">${e.images.map((s,i) => `<button class="e-photo" data-act="photo" data-id="${esc(e.id)}" data-i="${i}" aria-label="ดูรูปที่ ${i+1}"><img src="${s}" alt="" loading="lazy"></button>`).join('')}</div>` : '';
+  const actions = isOwn ? `
+      <div class="qf-wrap">
+        <button class="bi" data-act="qf" data-id="${esc(e.id)}" title="ย้ายไปโฟลเดอร์" aria-label="ย้ายไปโฟลเดอร์">📁</button>
+        <div class="qf-pop" id="qf-${esc(e.id)}"><div class="qf-head">ย้ายไปโฟลเดอร์</div>${qfOptions(e)}</div>
+      </div>
+      <button class="bi ed" data-act="edit" data-id="${esc(e.id)}" title="แก้ไข" aria-label="แก้ไข">✏️</button>
+      <button class="bi dl" data-act="del" data-id="${esc(e.id)}" title="ลบ" aria-label="ลบ">🗑️</button>` : '';
   return `
-  <div class="entry-card" id="entry-${e.id}">
-    <div class="entry-head">
-      <div class="entry-meta">
-        <div class="entry-activity">${esc(e.activity)}</div>
-        <div class="entry-badges">
-          <span class="badge badge-time">🕐 ${e.time} น.</span>
-          <span class="badge badge-date">📅 ${dateFormatted}</span>
+  <article class="ec" style="border-left:3px solid ${esc(ac)}">
+    <div class="eh">
+      <div class="em">
+        <div class="ea">${esc(e.activity)}</div>
+        <div class="ebd">
+          <span class="badge bt">🕐 ${esc(e.time)}</span>
+          <span class="badge bd">📅 ${esc(fmtDate(e.date))}</span>
+          ${fBadge}${oBadge}
         </div>
       </div>
-      <div class="entry-actions">
-        <button class="btn-icon danger" onclick="deleteEntry(${e.id})" title="ลบ">🗑️</button>
-      </div>
+      <div class="e-acts">${actions}</div>
     </div>
-    <div class="entry-body">
-      ${e.detail ? `
-      <div class="entry-section">
-        <div class="entry-section-label">สิ่งที่ทำ</div>
-        <div class="entry-section-content">${esc(e.detail)}</div>
-      </div>` : ''}
-      ${e.problem ? `
-      <div class="entry-section problem">
-        <div class="entry-section-label">🔴 ปัญหาที่พบ</div>
-        <div class="entry-section-content">${esc(e.problem)}</div>
-      </div>` : ''}
-      ${e.solution ? `
-      <div class="entry-section solution">
-        <div class="entry-section-label">🟢 วิธีแก้ปัญหา</div>
-        <div class="entry-section-content">${esc(e.solution)}</div>
-      </div>` : ''}
-      ${photosHtml}
+    <div class="ebody">
+      ${e.summary ? `<div class="es"><div class="esc" style="font-weight:600;color:var(--ink)">${esc(e.summary)}</div></div>` : ''}
+      ${e.detail ? `<div class="es"><div class="esl">สิ่งที่ทำ</div><div class="esc">${escBr(e.detail)}</div></div>` : ''}
+      ${e.problem ? `<div class="es prob"><div class="esl">🔴 ปัญหา</div><div class="esc">${escBr(e.problem)}</div></div>` : ''}
+      ${e.solution ? `<div class="es sol"><div class="esl">🟢 วิธีแก้</div><div class="esc">${escBr(e.solution)}</div></div>` : ''}
+      ${photos}
     </div>
-  </div>`;
+  </article>`;
 }
 
-function esc(str) {
-  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+function qfOptions(e) {
+  const cur = e.folderId || '';
+  const none = `<div class="qf-item${cur === '' ? ' cur' : ''}" data-act="assign" data-id="${esc(e.id)}" data-fid=""><div class="qf-dot" style="background:#8888aa"></div>ไม่มีโฟลเดอร์</div>`;
+  if (!folders.length) return none + `<div class="qf-empty">ยังไม่มีโฟลเดอร์ — สร้างได้จากแถบด้านข้าง</div>`;
+  return none + folders.map(f => `
+    <div class="qf-item${cur === f.id ? ' cur' : ''}" data-act="assign" data-id="${esc(e.id)}" data-fid="${esc(f.id)}">
+      <div class="qf-dot" style="background:${esc(f.color)}"></div>${esc(f.name)}</div>`).join('');
+}
+function toggleQF(btn, id) {
+  const pop = $(`qf-${id}`); if (!pop) return;
+  const was = pop.classList.contains('show');
+  document.querySelectorAll('.qf-pop.show').forEach(p => p.classList.remove('show'));
+  if (!was) pop.classList.add('show');
+}
+async function quickAssign(id, folderId) {
+  document.querySelectorAll('.qf-pop.show').forEach(p => p.classList.remove('show'));
+  try {
+    await withTimeout(updateDoc(doc(db,'entries',id), { folderId }), 12000, 'การย้ายไปยังโฟลเดอร์');
+    toast(folderId ? '📁 ย้ายไปยังโฟลเดอร์แล้ว' : 'นำออกจากโฟลเดอร์แล้ว','ok');
+  } catch (e) { toast('เกิดข้อผิดพลาด: ' + e.message,'err'); }
 }
 
-function formatDate(dateStr) {
-  const d = new Date(dateStr + 'T00:00:00');
-  const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-  return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()+543}`;
+/* ---------- Stats ---------- */
+function updateStats() {
+  const td = localDate();
+  $('st-total').textContent = entries.length;
+  $('st-today').textContent = entries.filter(e => e.date === td).length;
+  $('st-photos').textContent = entries.filter(e => e.images?.length).length;
+  $('st-solved').textContent = entries.filter(e => e.solution?.trim()).length;
+  /* streak: consecutive days (ending today, or yesterday) with at least one entry in the current view */
+  const days = new Set(entries.map(e => e.date));
+  let streak = 0, d = new Date();
+  if (!days.has(localDate(d))) d.setDate(d.getDate() - 1);
+  while (days.has(localDate(d))) { streak++; d.setDate(d.getDate() - 1); }
+  $('st-streak').textContent = `${streak} วัน`;
 }
 
-// ─── FILTERS ───
-function clearFilters() {
-  document.getElementById('search-input').value = '';
-  document.getElementById('date-filter').value = '';
-  renderEntries();
-}
+window.clearF2 = () => {
+  $('search').value = ''; $('dfilter').value = ''; $('sort-sel').value = 'desc';
+  visibleCount = PAGE; renderEntries();
+};
 
-// ─── LIGHTBOX ───
-function openLightbox(src) {
-  document.getElementById('lightbox-img').src = src;
-  document.getElementById('lightbox').classList.add('show');
-}
+/* ---------- Export ---------- */
+window.exportData = (type) => {
+  const rows = getFiltered();
+  if (!rows.length) { toast('ไม่มีรายการให้ส่งออก','err'); return; }
+  const stamp = localDate();
+  let blob, name;
+  if (type === 'json') {
+    const data = rows.map(({ id, images, createdAt, updatedAt, ...r }) => ({ ...r, photoCount: (images || []).length }));
+    blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+    name = `journal-${stamp}.json`;
+  } else {
+    const head = ['วันที่','เวลา','ผู้บันทึก','กิจกรรม','สรุป','รายละเอียด','ปัญหา','วิธีแก้','จำนวนรูป'];
+    /* prefix cells starting with = + - @ to stop spreadsheet formula injection */
+    const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return `"${s.replace(/"/g,'""')}"`; };
+    const lines = rows.map(e => [e.date, e.time, e.owner, e.activity, e.summary, e.detail, e.problem, e.solution, (e.images || []).length].map(cell).join(','));
+    blob = new Blob(['\uFEFF' + [head.map(cell).join(','), ...lines].join('\r\n')], { type:'text/csv;charset=utf-8' });
+    name = `journal-${stamp}.csv`;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(`⬇️ ส่งออก ${rows.length} รายการแล้ว`,'ok');
+};
 
-function closeLightbox() {
-  document.getElementById('lightbox').classList.remove('show');
+/* ---------- Lightbox ---------- */
+function openLB(list, i = 0) {
+  if (!list || !list.length) return;
+  lbList = list; lbIdx = Math.min(Math.max(i, 0), list.length - 1);
+  showLB();
+  $('lb').classList.add('show');
 }
-
-// ─── TOAST ───
-function showToast(msg, type='') {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.className = `toast${type ? ' '+type : ''}`;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 3000);
+function showLB() {
+  $('lb-img').src = lbList[lbIdx];
+  $('lb-count').textContent = lbList.length > 1 ? `${lbIdx + 1} / ${lbList.length}` : '';
+  document.querySelectorAll('.lb-nav').forEach(b => b.style.display = lbList.length > 1 ? '' : 'none');
 }
+function lbAction(a) {
+  if (a === 'close') closeLB();
+  else if (lbList.length) {
+    lbIdx = (lbIdx + (a === 'next' ? 1 : -1) + lbList.length) % lbList.length;
+    showLB();
+  }
+}
+function closeLB() { $('lb').classList.remove('show'); }
 </script>
 </body>
 </html>
